@@ -24,5 +24,8 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Unit tests
+        run: swift test
+
       - name: Build, sign and verify the app
         run: scripts/build-app.sh
