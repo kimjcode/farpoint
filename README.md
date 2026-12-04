@@ -29,7 +29,7 @@ eye icon in your menu bar.
 
 The blinking eye is also a hint: we blink far less while looking at a screen.
 
-> Status: early development. The current build is a menu bar skeleton.
+> Status: early development. The reminder cycle works; the icon design is being chosen and settings are not built yet.
 > See [docs/SPEC.md](docs/SPEC.md) for the full specification (in Traditional Chinese).
 
 ## Privacy and security

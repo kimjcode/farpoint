@@ -1,0 +1,209 @@
+import AppKit
+import FarpointCore
+
+/// Wires system events into the ReminderEngine and draws its state.
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var engine = ReminderEngine()
+    private let activity = ActivityMonitor()
+    private let renderer = IconRenderer()
+    private var statusItem: StatusItemController!
+    private var tickTimer: Timer?
+    private var animationTimer: Timer?
+    private var sessionInactive = false
+
+    #if DEBUG
+    private var previewIcon: Presentation.Icon?
+    private var fastTime = false
+    #endif
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        statusItem = StatusItemController(
+            onRestClick: { [weak self] in self?.send(.iconClicked(now: Date())) },
+            makeMenu: { [weak self] in self?.makeMenu() ?? NSMenu() }
+        )
+        activity.start { [weak self] in self?.syncSession() }
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.refresh() } }
+
+        tick()
+        tickTimer = Self.repeatingTimer(interval: 1, tolerance: 0.3) { [weak self] in self?.tick() }
+    }
+
+    // MARK: Engine
+
+    private func tick() {
+        syncSession()
+        send(.tick(now: Date(), idleSeconds: activity.idleSeconds()))
+    }
+
+    private func syncSession() {
+        let inactive = activity.isSessionInactive
+        guard inactive != sessionInactive else { return }
+        sessionInactive = inactive
+        send(inactive ? .sessionInactive : .sessionActive(now: Date()))
+    }
+
+    private func send(_ event: ReminderEvent) {
+        engine.handle(event)
+        refresh()
+    }
+
+    // MARK: Drawing
+
+    private var reduceMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+
+    private func refresh() {
+        let now = Date()
+        let presentation = engine.presentation(at: now)
+        var icon = presentation.icon
+        #if DEBUG
+        if let previewIcon { icon = previewIcon }
+        #endif
+        let pose = IconPose.make(for: icon, at: now.timeIntervalSinceReferenceDate, reduceMotion: reduceMotion)
+        statusItem.update(image: renderer.image(for: pose), label: Strings.status(presentation.status))
+        statusItem.clickStartsRest = presentation.clickStartsRest
+        setAnimating(IconPose.isAnimated(icon, reduceMotion: reduceMotion))
+    }
+
+    /// Redraws ~12 times a second only while the eye is moving.
+    private func setAnimating(_ on: Bool) {
+        if on, animationTimer == nil {
+            animationTimer = Self.repeatingTimer(interval: 1.0 / 12, tolerance: 0.02) { [weak self] in self?.refresh() }
+        } else if !on {
+            animationTimer?.invalidate()
+            animationTimer = nil
+        }
+    }
+
+    private static func repeatingTimer(interval: TimeInterval, tolerance: TimeInterval,
+                                       _ body: @escaping @MainActor () -> Void) -> Timer {
+        let timer = Timer(timeInterval: interval, repeats: true) { _ in MainActor.assumeIsolated { body() } }
+        timer.tolerance = tolerance
+        RunLoop.main.add(timer, forMode: .common)  // keeps running while the menu is open
+        return timer
+    }
+
+    // MARK: Menu (SPEC §5.1)
+
+    private func makeMenu() -> NSMenu {
+        let now = Date()
+        let presentation = engine.presentation(at: now)
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+
+        let status = NSMenuItem(title: Strings.status(presentation.status), action: nil, keyEquivalent: "")
+        status.isEnabled = false
+        menu.addItem(status)
+        menu.addItem(.separator())
+
+        let rest = item(Strings.restNow) { $0.send(.restNow(now: Date())) }
+        rest.isEnabled = presentation.canRestNow
+        menu.addItem(rest)
+
+        if case .paused = engine.phase {
+            menu.addItem(item(Strings.resume) { $0.send(.resume) })
+        } else {
+            let pause = NSMenuItem(title: Strings.pause, action: nil, keyEquivalent: "")
+            let sub = NSMenu()
+            sub.addItem(item(Strings.pauseOneHour) { $0.send(.pause(until: Pause.oneHour(from: Date()))) })
+            sub.addItem(item(Strings.pauseUntilTomorrow) { $0.send(.pause(until: Pause.untilTomorrow(from: Date()))) })
+            pause.submenu = sub
+            menu.addItem(pause)
+        }
+
+        #if DEBUG
+        menu.addItem(.separator())
+        menu.addItem(makeDebugMenu())
+        #endif
+
+        menu.addItem(.separator())
+        let quit = item(Strings.quit) { _ in NSApp.terminate(nil) }
+        quit.keyEquivalent = "q"
+        menu.addItem(quit)
+        return menu
+    }
+
+    private func item(_ title: String, _ action: @escaping (AppDelegate) -> Void) -> NSMenuItem {
+        let item = ClosureMenuItem(title: title) { [weak self] in
+            guard let self else { return }
+            action(self)
+        }
+        return item
+    }
+
+    // MARK: Debug menu (debug builds only)
+
+    #if DEBUG
+    private func makeDebugMenu() -> NSMenuItem {
+        let root = NSMenuItem(title: "🛠 Debug", action: nil, keyEquivalent: "")
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+
+        let phase = NSMenuItem(title: "phase: \(engine.phase)", action: nil, keyEquivalent: "")
+        phase.isEnabled = false
+        menu.addItem(phase)
+        menu.addItem(.separator())
+
+        menu.addItem(item("跳到「時間到」") { $0.send(.debugSetRemaining(now: Date(), seconds: 0)) })
+        menu.addItem(item("只剩 10 秒") { $0.send(.debugSetRemaining(now: Date(), seconds: 10)) })
+        menu.addItem(item("立刻再提醒（再眨一次）") { $0.send(.debugNudge(now: Date())) })
+
+        let fast = item("時間加速（20 分 → 20 秒、再提醒 10 秒）") { $0.toggleFastTime() }
+        fast.state = fastTime ? .on : .off
+        menu.addItem(fast)
+        menu.addItem(.separator())
+
+        let styles = NSMenuItem(title: "圖示風格", action: nil, keyEquivalent: "")
+        let styleMenu = NSMenu()
+        for style in IconStyle.allCases {
+            let s = item(style.title) { $0.renderer.style = style; $0.refresh() }
+            s.state = renderer.style == style ? .on : .off
+            styleMenu.addItem(s)
+        }
+        styles.submenu = styleMenu
+        menu.addItem(styles)
+
+        let preview = NSMenuItem(title: "預覽圖示狀態", action: nil, keyEquivalent: "")
+        let previewMenu = NSMenu()
+        let options: [(String, Presentation.Icon?)] = [
+            ("自動（跟隨狀態）", nil), ("計時中", .watching), ("眨眼中", .blinking),
+            ("等待中", .waiting), ("看遠中", .resting), ("暫停中", .paused),
+        ]
+        for (title, icon) in options {
+            let p = item(title) { $0.previewIcon = icon; $0.refresh() }
+            p.state = previewIcon == icon ? .on : .off
+            previewMenu.addItem(p)
+        }
+        preview.submenu = previewMenu
+        menu.addItem(preview)
+
+        root.submenu = menu
+        return root
+    }
+
+    private func toggleFastTime() {
+        fastTime.toggle()
+        engine.settings.workInterval = fastTime ? 20 : Settings.default.workInterval
+        engine.settings.remindInterval = fastTime ? 10 : Settings.default.remindInterval
+        engine.timing.blinkDuration = fastTime ? 5 : Timing().blinkDuration
+        refresh()
+    }
+    #endif
+}
+
+/// A menu item that runs a closure, so menus don't need selectors.
+private final class ClosureMenuItem: NSMenuItem {
+    private let handler: () -> Void
+
+    init(title: String, handler: @escaping () -> Void) {
+        self.handler = handler
+        super.init(title: title, action: #selector(run), keyEquivalent: "")
+        target = self
+    }
+
+    required init(coder: NSCoder) { fatalError("not used") }
+
+    @objc private func run() { handler() }
+}
