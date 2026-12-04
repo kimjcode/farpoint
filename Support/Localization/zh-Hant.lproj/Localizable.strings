@@ -56,6 +56,10 @@
 "knowledge.why" = "看近處時，眼睛負責對焦的肌肉一直在出力；看向遠方能讓它放鬆。盯著螢幕時眨眼也會變少，有時只剩平常的一半，眼睛容易乾澀、疲勞。";
 "knowledge.how.title" = "怎麼做";
 "knowledge.how" = "望向窗外，或房間另一頭最遠的地方。看遠時順便慢慢眨幾下眼。";
+"knowledge.office.title" = "在辦公室";
+"knowledge.office.noWindow" = "沒有窗戶時，看走廊盡頭或辦公室另一頭。看不到 6 公尺遠也沒關係，盡量看遠就好。";
+"knowledge.office.discreet" = "不用站起來，也不用停下手邊的事，抬頭看遠處 20 秒就好，旁人幾乎不會注意到。";
+"knowledge.office.breaks" = "起身倒水、去洗手間時，也是看遠的好時機。";
 "knowledge.habit" = "研究發現，有提醒時眼睛疲勞與乾澀會減輕，但停止提醒一週後效果就消失了。重點是養成習慣。";
 "knowledge.origin" = "這個法則由美國驗光師 Jeffrey Anshel 在 1990 年代初提出。";
 "knowledge.sources" = "來源：美國眼科學會（AAO）；Contact Lens & Anterior Eye（2023）；Optometry Times（2018）。";

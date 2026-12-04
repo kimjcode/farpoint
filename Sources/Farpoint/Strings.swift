@@ -70,6 +70,10 @@ enum Strings {
     static var knowledgeWhy: String { L("knowledge.why") }
     static var knowledgeHowTitle: String { L("knowledge.how.title") }
     static var knowledgeHow: String { L("knowledge.how") }
+    static var knowledgeOfficeTitle: String { L("knowledge.office.title") }
+    static var knowledgeOfficeNoWindow: String { L("knowledge.office.noWindow") }
+    static var knowledgeOfficeDiscreet: String { L("knowledge.office.discreet") }
+    static var knowledgeOfficeBreaks: String { L("knowledge.office.breaks") }
     static var knowledgeHabit: String { L("knowledge.habit") }
     static var knowledgeOrigin: String { L("knowledge.origin") }
     static var knowledgeSources: String { L("knowledge.sources") }

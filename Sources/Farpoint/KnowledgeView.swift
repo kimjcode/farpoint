@@ -14,6 +14,12 @@ struct KnowledgeView: View {
                 .font(.title3.weight(.semibold))
             section(Strings.knowledgeWhyTitle, Strings.knowledgeWhy)
             section(Strings.knowledgeHowTitle, Strings.knowledgeHow)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(Strings.knowledgeOfficeTitle).font(.body.weight(.semibold))
+                ForEach([Strings.knowledgeOfficeNoWindow, Strings.knowledgeOfficeDiscreet, Strings.knowledgeOfficeBreaks], id: \.self) {
+                    Text("• " + $0)
+                }
+            }
             Text(Strings.knowledgeHabit)
             Text(Strings.knowledgeOrigin)
                 .foregroundStyle(.secondary)
