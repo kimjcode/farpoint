@@ -1,6 +1,6 @@
 # Farpoint 技術架構
 
-> 對應規格：[SPEC.md](SPEC.md)。標示「待驗證」的項目由任務卡 T1 確認。
+> 對應規格：[SPEC.md](SPEC.md)。§4 的系統 API 已由任務卡 T1 實測（2026-12-04）。
 
 ## 1. 技術選型
 
@@ -61,17 +61,18 @@ enum ReminderEvent {
 
 ## 4. 系統介接（App 層）
 
-| 需求 | API | Sandbox／權限 |
+| 需求 | API | Sandbox／權限（T1 實測，macOS 27.2，ad-hoc 簽章） |
 |---|---|---|
-| 閒置秒數 | `CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: kCGAnyInputEventType)` | **待驗證**：預期不需權限、Sandbox 可用 |
-| 螢幕鎖定／解鎖 | `DistributedNotificationCenter`：`com.apple.screenIsLocked`／`com.apple.screenIsUnlocked` | **待驗證** |
-| 睡眠／喚醒 | `NSWorkspace.willSleepNotification`／`didWakeNotification` | 不需權限 |
-| 螢幕關閉／開啟 | `NSWorkspace.screensDidSleepNotification`／`screensDidWakeNotification` | 不需權限 |
-| 減少動態效果 | `NSWorkspace.shared.accessibilityDisplayShouldReduceMotion` ＋ 變更通知 | 不需權限 |
-| 登入時啟動 | `SMAppService.mainApp` | 不需 entitlement；**待驗證** ad-hoc 簽章下的行為 |
-| 設定儲存 | `UserDefaults.standard`（沙盒容器內） | 不需權限 |
+| 閒置秒數 | `CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)` | ✅ **可用**。沙盒內讀值與系統 `HIDIdleTime` 一致（2.43 s 對 2.42 s），有輸入時歸零；無權限請求 |
+| 螢幕鎖定／解鎖 | `DistributedNotificationCenter`：`com.apple.screenIsLocked`／`com.apple.screenIsUnlocked` | ✅ **接收機制可用**：沙盒內可收到外部程序送出的 distributed notification。實際鎖定事件於 T6 實機驗證 |
+| 鎖定狀態（輔助） | `CGSessionCopyCurrentDictionary()` 的 `CGSSessionScreenIsLocked` | ✅ 沙盒內可讀取 session 字典；未鎖定時此鍵不存在。可在 tick 時輪詢，作為漏接通知的保險 |
+| 睡眠／喚醒 | `NSWorkspace.willSleepNotification`／`didWakeNotification` | ✅ 可註冊、不需權限。實際觸發於 T6 實機驗證 |
+| 螢幕關閉／開啟 | `NSWorkspace.screensDidSleepNotification`／`screensDidWakeNotification` | ✅ 同上 |
+| 減少動態效果 | `NSWorkspace.shared.accessibilityDisplayShouldReduceMotion` ＋ 變更通知 | ✅ 可讀取 |
+| 登入時啟動 | `SMAppService.mainApp` | ⚠️ 從建置資料夾執行時 `status` 為 `notFound`。未呼叫 `register()`（會改動使用者的登入項目），移到 T8 在 `/Applications` 實測；若 ad-hoc 簽章不支援，退回方案為引導使用者在「系統設定 → 一般 → 登入項目」手動加入 |
+| 設定儲存 | `UserDefaults.standard`（沙盒容器內） | ✅ 沙盒容器 `~/Library/Containers/io.github.kimjcode.farpoint` 已確認 |
 
-若「閒置秒數」在 Sandbox 內不可用，退回方案：只以鎖定／睡眠／螢幕關閉作為「已休息」的判斷，並更新 SPEC §3.1。
+閒置偵測在 Sandbox 內可用，SPEC §3.1 維持原設計，不需要退回方案。
 
 ## 5. 計時與耗電
 
