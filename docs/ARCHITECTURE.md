@@ -1,0 +1,104 @@
+# Farpoint 技術架構
+
+> 對應規格：[SPEC.md](SPEC.md)。標示「待驗證」的項目由任務卡 T1 確認。
+
+## 1. 技術選型
+
+| 項目 | 選擇 | 理由 |
+|---|---|---|
+| 語言 | Swift 6（strict concurrency） | 原生、記憶體安全 |
+| 選單列 | AppKit `NSStatusItem` | 需要區分左右鍵、逐格播放圖示動畫；SwiftUI `MenuBarExtra` 做不到 |
+| 設定視窗 | SwiftUI（由 `NSHostingController` 承載） | 表單簡單 |
+| 建置 | Swift Package Manager ＋ `scripts/build-app.sh` | 不需要 Xcode 專案檔，CI 與本機一致 |
+| 測試 | XCTest（`swift test`） | 不引入第三方測試框架 |
+| 第三方依賴 | **無** | 降低供應鏈風險 |
+
+## 2. 模組
+
+```
+Sources/
+├── FarpointCore/        純邏輯，不 import AppKit，可完整單元測試
+│   ├── ReminderEngine   狀態機：輸入事件 → 新狀態
+│   ├── Settings         設定值與預設值、合法範圍
+│   └── Clock            時間來源協定（測試時注入假時鐘）
+└── Farpoint/            App 殼層
+    ├── AppDelegate      組裝各元件、App 生命週期
+    ├── StatusItemController  圖示、點擊、選單
+    ├── IconRenderer     以程式碼繪製各狀態圖示與動畫影格
+    ├── ActivityMonitor  閒置秒數、鎖定／睡眠事件 → 送進 ReminderEngine
+    ├── SettingsStore    UserDefaults 讀寫
+    ├── LoginItem        登入時自動啟動
+    └── SettingsView     設定視窗（SwiftUI）
+Tests/
+└── FarpointCoreTests/
+```
+
+原則：**所有「什麼時候該做什麼」的判斷都在 `FarpointCore`**；App 層只負責把系統事件送進去、把狀態畫出來。
+
+## 3. 狀態機（ReminderEngine）
+
+```swift
+enum ReminderState {
+    case working(activeSeconds: TimeInterval)
+    case due(since: Date, lastNudgeAt: Date)
+    case resting(endsAt: Date)
+    case paused(until: Date)
+}
+
+enum ReminderEvent {
+    case tick(now: Date, idleSeconds: TimeInterval)  // 每秒一次
+    case iconClicked(now: Date)
+    case restNow(now: Date)
+    case pause(until: Date)
+    case resume(now: Date)
+    case sessionInactive        // 鎖定、睡眠、螢幕關閉
+    case sessionActive(now: Date)
+}
+```
+
+- `ReminderEngine` 是純值型別的轉移函式：`(state, event, settings) -> state`，另外輸出「目前是否應播放眨眼動畫」等呈現資訊。
+- 所有轉移規則對應 SPEC §3，每條規則至少一個單元測試。
+
+## 4. 系統介接（App 層）
+
+| 需求 | API | Sandbox／權限 |
+|---|---|---|
+| 閒置秒數 | `CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: kCGAnyInputEventType)` | **待驗證**：預期不需權限、Sandbox 可用 |
+| 螢幕鎖定／解鎖 | `DistributedNotificationCenter`：`com.apple.screenIsLocked`／`com.apple.screenIsUnlocked` | **待驗證** |
+| 睡眠／喚醒 | `NSWorkspace.willSleepNotification`／`didWakeNotification` | 不需權限 |
+| 螢幕關閉／開啟 | `NSWorkspace.screensDidSleepNotification`／`screensDidWakeNotification` | 不需權限 |
+| 減少動態效果 | `NSWorkspace.shared.accessibilityDisplayShouldReduceMotion` ＋ 變更通知 | 不需權限 |
+| 登入時啟動 | `SMAppService.mainApp` | 不需 entitlement；**待驗證** ad-hoc 簽章下的行為 |
+| 設定儲存 | `UserDefaults.standard`（沙盒容器內） | 不需權限 |
+
+若「閒置秒數」在 Sandbox 內不可用，退回方案：只以鎖定／睡眠／螢幕關閉作為「已休息」的判斷，並更新 SPEC §3.1。
+
+## 5. 計時與耗電
+
+- 計時用 1 秒 `Timer`，設定 `tolerance`，讓系統合併喚醒。
+- 動畫只在需要時（眨眼中、看遠中）以較高頻率換影格，其餘時間不重繪。
+- 睡眠期間不計時；喚醒後以實際時間差修正，不依賴 timer 累加。
+
+## 6. 資安設計
+
+| 層面 | 做法 |
+|---|---|
+| 權限 | Entitlements 只有 `com.apple.security.app-sandbox`；`build-app.sh` 以白名單強制檢查 |
+| 執行期 | Hardened Runtime；建置時驗證簽章與 entitlements 一致 |
+| 網路 | 無網路 entitlement，沙盒層級禁止連線 |
+| 資料 | 只存設定值；不記錄輸入內容、不記錄使用歷史 |
+| 依賴 | 無第三方套件；CI 只允許 GitHub 官方 action，且固定 commit SHA |
+| 供應鏈 | Dependabot 追蹤 action 更新；push protection 阻擋機密 |
+| 發行 | 見 T11：SHA-256 校驗碼＋建置來源證明（build provenance attestation） |
+
+閒置偵測只讀取「距離上次輸入幾秒」這個數字，**不讀取任何輸入內容**，也不需要輸入監控權限。
+
+## 7. 測試策略
+
+| 層級 | 內容 | 執行 |
+|---|---|---|
+| 單元測試 | `FarpointCore` 狀態機、設定範圍；用假時鐘模擬 20 分鐘、閒置、睡眠 | `swift test`，CI 每次執行 |
+| 建置驗證 | 權限白名單、簽章、Hardened Runtime | `scripts/build-app.sh`，CI 每次執行 |
+| 手動驗收 | 圖示觀感、動畫、左右鍵、鎖定／睡眠、減少動態效果、深淺色、VoiceOver | 發版前依 [TASKS.md](TASKS.md) T10 清單 |
+
+開發時可用環境變數縮短時間（例如把 20 分鐘縮成 20 秒）方便手動測試；此開關只在 Debug 建置有效。

@@ -22,8 +22,9 @@ Farpoint is designed to need as little trust as possible:
 |---|---|
 | Network | No network access. The app is sandboxed without the network entitlement, so it cannot make connections. |
 | Files | No access to your files. |
-| Permissions | Only the macOS notification permission. No camera, microphone, accessibility, input monitoring or screen recording. |
-| Data | Settings are stored locally in macOS user defaults. Nothing is collected or sent anywhere. |
+| Permissions | None. No notifications, camera, microphone, accessibility, input monitoring or screen recording. |
+| Activity detection | Reads only *how many seconds since the last input event*, never what was typed or clicked. |
+| Data | Only settings are stored, locally in macOS user defaults. No usage history. Nothing is collected or sent anywhere. |
 | Dependencies | No third-party code. Only Apple frameworks. |
 | Runtime | App Sandbox and Hardened Runtime are always on. |
 
