@@ -15,6 +15,7 @@
 "menu.resume" = "恢復";
 "menu.iconStyle" = "圖示樣式";
 "menu.about2020" = "認識 20-20-20 法則…";
+"menu.about2020Window" = "認識 20-20-20 法則（視窗）…";
 "menu.settings" = "設定…";
 "menu.quit" = "結束 Farpoint";
 
@@ -27,6 +28,12 @@
 "style.catFace" = "9 小貓臉";
 "style.catEye" = "10 貓眼直瞳";
 "style.mochi" = "11 麻糬";
+"style.owl" = "A 貓頭鷹";
+"style.frog" = "B 青蛙";
+"style.puppy" = "E 小狗";
+"style.snail" = "F 蝸牛";
+"style.eagle" = "H 老鷹";
+"style.capybara" = "K 水豚";
 
 /* 設定視窗 */
 "settings.title" = "Farpoint 設定";

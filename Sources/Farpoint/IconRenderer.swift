@@ -5,6 +5,7 @@ import FarpointCore
 enum IconStyle: String, CaseIterable, Sendable {
     case lashes, sleepyLid, twoEyes
     case eyebrow, boldRing, catFace, catEye, mochi
+    case owl, frog, puppy, snail, eagle, capybara
 
     var title: String {
         switch self {
@@ -16,6 +17,12 @@ enum IconStyle: String, CaseIterable, Sendable {
         case .catFace: L("style.catFace")
         case .catEye: L("style.catEye")
         case .mochi: L("style.mochi")
+        case .owl: L("style.owl")
+        case .frog: L("style.frog")
+        case .puppy: L("style.puppy")
+        case .snail: L("style.snail")
+        case .eagle: L("style.eagle")
+        case .capybara: L("style.capybara")
         }
     }
 }
@@ -126,8 +133,16 @@ private func draw(_ style: IconStyle, _ p: Pose) {
     case .catFace: drawCatFace(p)
     case .catEye: drawCatEye(p)
     case .mochi: drawMochi(p)
+    case .owl: drawOwl(p)
+    case .frog: drawFrog(p)
+    case .puppy: drawPuppy(p)
+    case .snail: drawSnail(p)
+    case .eagle: drawEagle(p)
+    case .capybara: drawCapybara(p)
     }
-    if p.paused, style != .catFace, style != .mochi { z(13.3, 13.2) }
+    // Faces and animals place their own "z" where it fits.
+    let ownZ: Set<IconStyle> = [.catFace, .mochi, .owl, .frog, .puppy, .snail, .eagle, .capybara]
+    if p.paused, !ownZ.contains(style) { z(13.3, 13.2) }
 }
 
 private func drawLashes(_ p: Pose) {
@@ -254,6 +269,99 @@ private func drawMochi(_ p: Pose) {
     if p.paused { z(14.4, 14.9, 2.6) }
 }
 
+// MARK: Animals
+
+private func drawOwl(_ p: Pose) {
+    for x in [5.2, 12.8] as [CGFloat] {
+        if p.closed { lid(x, 8.2, 3.1, 1.6, 1.3); continue }
+        squashed(x, 8.2, p.open) {
+            let e = oval(x, 8.2, 3.6, 3.6)
+            stroke(e, 1.3)
+            pupil(clip: e, x + p.gx * 0.8, 8.2 + p.gy * 0.8, 1.9, highlight: 0.7)
+        }
+    }
+    stroke(poly([(1.8, 15.4), (4.6, 12.9), (9, 13.6), (13.4, 12.9), (16.2, 15.4)]), 1.2)
+    let beak = poly([(8.0, 5.0), (9, 3.2), (10.0, 5.0)])
+    beak.close()
+    beak.fill()
+    if p.paused { z(13.6, 1.0, 3.0) }
+}
+
+private func drawFrog(_ p: Pose) {
+    for x in [5.0, 13.0] as [CGFloat] {
+        let e = oval(x, 11.8, 3.3, 3.3)
+        stroke(e, 1.3)
+        if p.closed {
+            lid(x, 11.9, 2.2, 1.2, 1.2)
+        } else {
+            squashed(x, 11.8, p.open) { pupil(clip: e, x + p.gx * 0.7, 11.8 + p.gy * 0.7, 1.7, highlight: 0.6) }
+        }
+    }
+    let head = NSBezierPath()
+    head.move(to: NSPoint(x: 1.8, y: 10.6))
+    head.curve(to: NSPoint(x: 9, y: 2.6), controlPoint1: NSPoint(x: 1.2, y: 4.8), controlPoint2: NSPoint(x: 4.6, y: 2.6))
+    head.curve(to: NSPoint(x: 16.2, y: 10.6), controlPoint1: NSPoint(x: 13.4, y: 2.6), controlPoint2: NSPoint(x: 16.8, y: 4.8))
+    stroke(head, 1.3)
+    lid(9, 6.6, 3.4, 1.5, 1.1)  // smile
+    if p.paused { z(7.6, 14.4, 2.8) }
+}
+
+private func drawPuppy(_ p: Pose) {
+    stroke(oval(9, 8, 6, 6.2), 1.3)
+    rotated(oval(3.0, 9.4, 1.9, 3.8), 3.0, 9.4, -18).fill()
+    rotated(oval(15.0, 9.4, 1.9, 3.8), 15.0, 9.4, 18).fill()
+    for x in [6.7, 11.3] as [CGFloat] {
+        if p.closed { lid(x, 9.4, 1.5, 0.9, 1.2); continue }
+        squashed(x, 9.2, p.open) { ball(x + p.gx * 0.4, 9.2 + p.gy * 0.4, 1.35, highlight: 0.45) }
+    }
+    oval(9, 6.3, 1.5, 1.0).fill()
+    lid(8.2, 4.9, 0.8, 0.7, 1.0)
+    lid(9.8, 4.9, 0.8, 0.7, 1.0)
+    if p.paused { z(13.4, 13.8, 3.0) }
+}
+
+/// Eyes on stalks: they stretch out to look far, and pull in to blink.
+private func drawSnail(_ p: Pose) {
+    stroke(oval(9, 3.6, 5.6, 2.8), 1.3)
+    lid(9, 3.8, 1.8, 0.9, 1.0)  // smile
+    let lookingFar = p.gy > 0
+    let reach: CGFloat = p.closed ? -2.4 : (lookingFar ? 1.6 : 0)
+    for (x0, x1) in [(6.6, 5.0), (11.4, 13.0)] as [(CGFloat, CGFloat)] {
+        let top = 11.4 + reach
+        line(x0, 6.2, x1, top, 1.2)
+        if p.closed { lid(x1, top + 0.6, 1.6, 0.9, 1.2); continue }
+        squashed(x1, top + 1.4, p.open) { ball(x1 + p.gx * 0.25, top + 1.4, 2.0, highlight: 0.65) }
+    }
+    if p.paused { z(13.8, 12.6, 3.0) }
+}
+
+private func drawEagle(_ p: Pose) {
+    let cx: CGFloat = 8, cy: CGFloat = 8
+    if p.closed {
+        lid(cx, cy, 3.8, 1.8, 1.3)
+    } else {
+        squashed(cx, cy, p.open) {
+            let e = oval(cx, cy, 4.4, 4.4)
+            stroke(e, 1.3)
+            pupil(clip: e, cx + 0.4 + p.gx * 0.7, cy + p.gy * 0.7, 2.3, highlight: 0.75)
+        }
+    }
+    line(2.8, 14.0, 12.8, 12.6, 1.8)  // brow
+    let beak = poly([(13.4, 10.0), (16.2, 9.2), (17.0, 6.4), (15.4, 7.2), (13.4, 6.8)])
+    beak.close()
+    beak.fill()
+    if p.paused { z(1.4, 1.2, 3.0) }
+}
+
+private func drawCapybara(_ p: Pose) {
+    stroke(NSBezierPath(roundedRect: NSRect(x: 2.4, y: 1.6, width: 13.2, height: 12.0), xRadius: 5, yRadius: 5), 1.3)
+    for x in [3.8, 14.2] as [CGFloat] { oval(x, 13.4, 1.5, 1.2).fill() }
+    dotEyes(p, xs: [5.8, 12.2], y: 10.0, rx: 1.0, ry: 1.0, lidHalfWidth: 1.2)
+    stroke(oval(9, 5.4, 3.6, 2.4), 1.1)
+    for x in [7.7, 10.3] as [CGFloat] { oval(x, 5.6, 0.6, 0.9).fill() }
+    if p.paused { z(7.7, 14.6, 2.6) }
+}
+
 // MARK: - Parts
 
 /// Small solid eyes for the face characters.
@@ -322,6 +430,29 @@ private func pupil(clip: NSBezierPath, _ x: CGFloat, _ y: CGFloat, _ r: CGFloat,
     oval(x, y, r, r).fill()
     clear(oval(x + r * 0.38, y + r * 0.38, highlight, highlight))
     NSGraphicsContext.restoreGraphicsState()
+}
+
+/// A solid round eye with a highlight, not clipped by an outline.
+private func ball(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat, highlight: CGFloat) {
+    oval(x, y, r, r).fill()
+    clear(oval(x + r * 0.38, y + r * 0.38, highlight, highlight))
+}
+
+private func poly(_ points: [(CGFloat, CGFloat)]) -> NSBezierPath {
+    let path = NSBezierPath()
+    path.move(to: NSPoint(x: points[0].0, y: points[0].1))
+    for point in points.dropFirst() { path.line(to: NSPoint(x: point.0, y: point.1)) }
+    return path
+}
+
+/// A copy of `path` turned by `degrees` around (cx, cy).
+private func rotated(_ path: NSBezierPath, _ cx: CGFloat, _ cy: CGFloat, _ degrees: CGFloat) -> NSBezierPath {
+    var t = AffineTransform(translationByX: cx, byY: cy)
+    t.rotate(byDegrees: degrees)
+    t.translate(x: -cx, y: -cy)
+    let copy = path.copy() as! NSBezierPath
+    copy.transform(using: t)
+    return copy
 }
 
 /// A small "z" for sleeping.

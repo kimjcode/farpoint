@@ -15,6 +15,7 @@
 "menu.resume" = "Resume";
 "menu.iconStyle" = "Icon Style";
 "menu.about2020" = "About the 20-20-20 Rule…";
+"menu.about2020Window" = "About the 20-20-20 Rule (Window)…";
 "menu.settings" = "Settings…";
 "menu.quit" = "Quit Farpoint";
 
@@ -27,6 +28,12 @@
 "style.catFace" = "9 Cat Face";
 "style.catEye" = "10 Cat Eye";
 "style.mochi" = "11 Mochi";
+"style.owl" = "A Owl";
+"style.frog" = "B Frog";
+"style.puppy" = "E Puppy";
+"style.snail" = "F Snail";
+"style.eagle" = "H Eagle";
+"style.capybara" = "K Capybara";
 
 /* Settings window */
 "settings.title" = "Farpoint Settings";

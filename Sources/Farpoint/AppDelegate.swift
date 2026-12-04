@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model: SettingsModel(settings: store.load()) { [weak self] in self?.applySettings($0) }
     )
     private lazy var knowledgeCard = KnowledgeView.makePopover()
+    private let knowledgeWindow = KnowledgeWindowController()
     private let activity = ActivityMonitor()
     private let renderer = IconRenderer()
     private var statusItem: StatusItemController!
@@ -141,6 +142,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(.separator())
         menu.addItem(item(Strings.about2020) { $0.statusItem.showPopover($0.knowledgeCard) })
+        menu.addItem(item(Strings.about2020Window) { $0.knowledgeWindow.show() })
         let settings = item(Strings.settings) { $0.settingsWindow.show() }
         settings.keyEquivalent = ","
         menu.addItem(settings)

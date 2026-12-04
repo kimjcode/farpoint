@@ -6,7 +6,7 @@ import SwiftUI
 /// Debug-only checks that need no clicks:
 ///   --dump-strings     print every UI string in the current language
 ///   --export-settings  render the settings window to a PNG
-///   --export-card      render the 20-20-20 card to a PNG
+///   --export-card      render the 20-20-20 card (and its window version) to PNGs
 /// Run with `-AppleLanguages '(zh-Hant)'` (or en) to pick the language.
 @MainActor
 enum DebugTools {
@@ -16,7 +16,7 @@ enum DebugTools {
             Strings.status(.nextBreak(minutes: 12)), Strings.status(.due), Strings.status(.resting),
             Strings.status(.paused(until: now)), Strings.accessibilityLabel(Strings.status(.due)),
             Strings.restNow, Strings.pause, Strings.pauseOneHour, Strings.pauseUntilTomorrow, Strings.resume,
-            Strings.iconStyle, Strings.about2020, Strings.settings, Strings.quit,
+            Strings.iconStyle, Strings.about2020, Strings.about2020Window, Strings.settings, Strings.quit,
             Strings.settingsTitle, Strings.sectionReminders, Strings.sectionGeneral, Strings.workInterval,
             Strings.remindInterval, Strings.idleThreshold, Strings.off, Strings.launchAtLogin,
             Strings.loginNeedsApproval, Strings.loginFailed, Strings.openLoginItems, Strings.minutes(20),
@@ -37,7 +37,9 @@ enum DebugTools {
 
     /// Renders the 20-20-20 card and returns the PNG path.
     static func exportCard() -> String {
-        export(KnowledgeView().background(Color(nsColor: .windowBackgroundColor)), name: "farpoint-card.png")
+        let background = Color(nsColor: .windowBackgroundColor)
+        _ = export(KnowledgeView(large: true).background(background), name: "farpoint-card-window.png")
+        return export(KnowledgeView().background(background), name: "farpoint-card.png")
     }
 
     private static func export(_ root: some View, name: String) -> String {
