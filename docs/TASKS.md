@@ -174,10 +174,10 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 - `LoginItem`：依 T1 結論使用 `SMAppService`。
 
 **驗收標準**
-- [ ] 改設定後不需重開 App 即生效。
-- [ ] 重開 App 後設定仍保留。
-- [ ] 登入時自動啟動實測有效（登出再登入）。
-- [ ] 設定值只出現在 App 的沙盒容器內（`~/Library/Containers/io.github.kimjcode.farpoint`）。
+- [x] 改設定後不需重開 App 即生效（設定視窗直接更新 `ReminderEngine.settings`；待 T10 實機操作確認）。
+- [x] 重開 App 後設定仍保留（`SettingsStore` 單元測試；啟動時讀取）。
+- [ ] 登入時自動啟動實測有效（登出再登入）。**需使用者在 `/Applications` 實測**；失敗時設定視窗會引導手動加入。
+- [x] 設定值只出現在 App 的沙盒容器內（`~/Library/Containers/io.github.kimjcode.farpoint`）。
 
 ---
 
@@ -186,13 +186,13 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 **目標**：介面跟隨系統語言。
 
 **內容**
-- 所有使用者看得到的文字改用 String Catalog（`.xcstrings`）或 `Localizable.strings`。
+- 所有使用者看得到的文字改用 `Localizable.strings`（不用 String Catalog 的理由見 ARCHITECTURE §4.1）。
 - 提供 `en` 與 `zh-Hant`。
 
 **驗收標準**
-- [ ] 系統語言切換為英文或繁體中文時，選單、設定、VoiceOver 標籤都正確顯示。
-- [ ] 沒有寫死在程式碼裡的介面文字。
-- [ ] 繁中用詞為台灣用語。
+- [x] 系統語言切換為英文或繁體中文時，選單、設定、VoiceOver 標籤都正確顯示（以 `--dump-strings`、`--export-settings` 指定語言確認；實際切換系統語言於 T10 再看一次）。
+- [x] 沒有寫死在程式碼裡的介面文字（Debug 選單除外，正式版不含）。建置時自動檢查 key 是否齊全。
+- [x] 繁中用詞為台灣用語。
 
 ---
 
@@ -219,8 +219,11 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 - Release workflow 只給必要權限（`contents: write`、`id-token: write`、`attestations: write`）。
 - README 加入「如何驗證下載檔」（`shasum -a 256`、`gh attestation verify`）。
 
-**需要產品負責人決定**
-- 是否申請 Apple Developer Program（每年 99 美元）做 Developer ID 簽章與公證。沒有的話，使用者第一次開啟會看到 Gatekeeper 警告，README 要說明安全的開啟方式（**不教使用者關閉 Gatekeeper 或移除隔離標記**）。
+**決定（2026-12-04）：不加入 Apple Developer Program**
+- 發行檔維持 ad-hoc 簽章，不做 Developer ID 簽章與 Apple 公證。
+- 使用者第一次開啟會看到 Gatekeeper 警告。README 說明安全的開啟方式：先用校驗碼與 `gh attestation verify` 確認檔案未被竄改，再到「系統設定 → 隱私權與安全性」按「強制打開」。
+- **不教使用者關閉 Gatekeeper、不教 `xattr` 移除隔離標記。**
+- 補償措施：SHA-256 校驗碼＋建置來源證明，讓下載者能驗證檔案確實由本 repo 的 CI 建出。
 
 **驗收標準**
 - [ ] 推送測試 tag 後自動產生 Release，內含 zip 與校驗碼。

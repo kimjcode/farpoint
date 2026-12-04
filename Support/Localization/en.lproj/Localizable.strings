@@ -1,0 +1,45 @@
+/* Farpoint: English */
+
+/* Status (menu and VoiceOver) */
+"status.nextBreak" = "Next break in %d min";
+"status.due" = "Time to look far away (click the eye)";
+"status.resting" = "Looking far away…";
+"status.paused" = "Paused until %@";
+"accessibility.label" = "Farpoint: %@";
+
+/* Menu */
+"menu.restNow" = "Rest Now";
+"menu.pause" = "Pause";
+"menu.pauseOneHour" = "For 1 Hour";
+"menu.pauseUntilTomorrow" = "Until Tomorrow";
+"menu.resume" = "Resume";
+"menu.iconStyle" = "Icon Style";
+"menu.settings" = "Settings…";
+"menu.quit" = "Quit Farpoint";
+
+/* Icon styles */
+"style.lashes" = "1 Eye with Lashes";
+"style.sleepyLid" = "2 Sleepy Eye";
+"style.animeEye" = "3 Big Anime Eye";
+"style.roundedSquare" = "4 Rounded Square";
+"style.solid" = "5 Solid Eye";
+"style.twoEyes" = "6 Two Eyes";
+"style.eyebrow" = "7 Eye with Brow";
+"style.boldRing" = "8 Bold Ring";
+"style.catFace" = "9 Cat Face";
+"style.catEye" = "10 Cat Eye";
+"style.mochi" = "11 Mochi";
+
+/* Settings window */
+"settings.title" = "Farpoint Settings";
+"settings.section.reminders" = "Reminders";
+"settings.section.general" = "General";
+"settings.workInterval" = "Remind me after";
+"settings.remindInterval" = "Remind again every";
+"settings.idleThreshold" = "Count as a break after being away for";
+"settings.off" = "Off";
+"settings.launchAtLogin" = "Open at login";
+"settings.login.needsApproval" = "Allow Farpoint in System Settings → General → Login Items.";
+"settings.login.failed" = "Couldn't change the login item. Move Farpoint to the Applications folder and try again, or add it in System Settings → General → Login Items.";
+"settings.login.openSystemSettings" = "Open Login Items Settings";
+"unit.minutes" = "%d min";

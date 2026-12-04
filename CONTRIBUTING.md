@@ -29,6 +29,9 @@ open build/debug/Farpoint.app
 ```
 
 - Timing and state rules live in `FarpointCore` and must be covered by unit tests.
+- Every user-facing string goes through `L("key")` in `Sources/Farpoint/Strings.swift`, with the key
+  added to both `Support/Localization/en.lproj` and `zh-Hant.lproj` (Taiwan usage).
+  Write the key as a literal so the build script can check that both languages have it.
 - The app layer (`Sources/Farpoint`) only wires system events in and draws state out.
 - Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 

@@ -20,15 +20,20 @@ Sources/
 ├── FarpointCore/        純邏輯，不 import AppKit，可完整單元測試
 │   ├── ReminderEngine   狀態機：輸入事件 → 新狀態；輸出呈現資訊
 │   ├── Settings         設定值與預設值、合法範圍
+│   ├── SettingsStore    UserDefaults 讀寫（以整數分鐘儲存，讀取時校正到合法選項）
 │   └── Pause            暫停結束時間（1 小時／到明天）
 └── Farpoint/            App 殼層
     ├── AppDelegate      組裝各元件、App 生命週期
     ├── StatusItemController  圖示、點擊、選單
     ├── IconRenderer     以程式碼繪製各狀態圖示與動畫影格
     ├── ActivityMonitor  閒置秒數、鎖定／睡眠事件 → 送進 ReminderEngine
-    ├── SettingsStore    UserDefaults 讀寫（T8；目前只有圖示樣式 `iconStyle`，暫由 AppDelegate 存取）
-    ├── LoginItem        登入時自動啟動
-    └── SettingsView     設定視窗（SwiftUI）
+    ├── LoginItem        登入時自動啟動（SMAppService）
+    ├── SettingsView     設定視窗（SwiftUI）；變更立即生效
+    ├── Strings          所有介面文字，經由 `L("key")` 取得在地化字串
+    └── DebugTools       Debug 版專用的自我檢查參數
+Support/Localization/
+├── en.lproj/Localizable.strings
+└── zh-Hant.lproj/Localizable.strings
 Tests/
 └── FarpointCoreTests/
 ```
@@ -75,10 +80,17 @@ enum ReminderEvent {
 | 睡眠／喚醒 | `NSWorkspace.willSleepNotification`／`didWakeNotification` | ✅ 可註冊、不需權限。實際觸發於 T6 實機驗證 |
 | 螢幕關閉／開啟 | `NSWorkspace.screensDidSleepNotification`／`screensDidWakeNotification` | ✅ 同上 |
 | 減少動態效果 | `NSWorkspace.shared.accessibilityDisplayShouldReduceMotion` ＋ 變更通知 | ✅ 可讀取 |
-| 登入時啟動 | `SMAppService.mainApp` | ⚠️ 從建置資料夾執行時 `status` 為 `notFound`。未呼叫 `register()`（會改動使用者的登入項目），移到 T8 在 `/Applications` 實測；若 ad-hoc 簽章不支援，退回方案為引導使用者在「系統設定 → 一般 → 登入項目」手動加入 |
+| 登入時啟動 | `SMAppService.mainApp` | ⚠️ 從建置資料夾執行時 `status` 為 `notFound`。T8 已實作：`register()` 失敗時，設定視窗顯示說明與「打開登入項目設定」按鈕（`SMAppService.openSystemSettingsLoginItems()`），引導使用者手動加入；`requiresApproval` 時同樣提示。開發過程不在開發者電腦上呼叫 `register()`，實際效果由使用者在 `/Applications` 登出再登入驗證 |
 | 設定儲存 | `UserDefaults.standard`（沙盒容器內） | ✅ 沙盒容器 `~/Library/Containers/io.github.kimjcode.farpoint` 已確認 |
 
 閒置偵測在 Sandbox 內可用，SPEC §3.1 維持原設計，不需要退回方案。
+
+## 4.1 在地化
+
+- 介面文字一律透過 `Strings`／`L("key")` 取得，`Support/Localization/<語言>.lproj/Localizable.strings` 提供 `en` 與 `zh-Hant`（台灣用語）。介面跟隨系統語言。
+- 不用 SwiftPM 資源（`Bundle.module`）：它會在 `.app` 根目錄產生資源 bundle，破壞程式碼簽章。改由 `build-app.sh` 把 `.lproj` 複製到 `Contents/Resources`，`Info.plist` 以 `CFBundleLocalizations` 宣告語言。
+- 不用 String Catalog（`.xcstrings`）：它需要 Xcode 編譯，本專案只用 SwiftPM 與命令列工具。
+- `build-app.sh` 建置前檢查：每個 `.strings` 檔語法正確、語言正好是 en 與 zh-Hant、程式碼用到的 key 每種語言都有、沒有多餘的 key、各語言的格式符號（`%d`、`%@`）一致。任何一項不符就建置失敗。
 
 ## 5. 計時與耗電
 
@@ -119,6 +131,18 @@ enum ReminderEvent {
 | 時間加速 | 工作間隔 20 秒、再提醒 10 秒、眨眼 5 秒（閒置門檻不變） |
 | 圖示風格／預覽圖示狀態 | 即時切換，比較 T4 的候選圖示 |
 
-Debug 版另有 `--export-icons` 參數，把所有風格 × 狀態輸出成一張對照圖（存在 App 沙盒的暫存資料夾）。
+Debug 版另有幾個不需點選的參數（輸出檔存在 App 沙盒的暫存資料夾）：
+
+| 參數 | 作用 |
+|---|---|
+| `--export-icons` | 把所有風格 × 狀態輸出成一張對照圖 |
+| `--dump-strings` | 印出所有介面文字 |
+| `--export-settings` | 把設定視窗輸出成 PNG |
+
+加上 `-AppleLanguages '(en)'` 或 `'(zh-Hant)'` 可指定語言，例如：
+
+```bash
+build/debug/Farpoint.app/Contents/MacOS/Farpoint --dump-strings -AppleLanguages '(zh-Hant)'
+```
 
 所有 debug 程式碼都包在 `#if DEBUG` 內，**正式版完全不含**；建置時以 `strings` 檢查可確認。

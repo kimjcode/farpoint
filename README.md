@@ -27,10 +27,12 @@ eye icon in your menu bar.
 - If you're busy, the eye blinks again every 10 minutes. It never gets louder.
 - Work interval, reminder interval and idle threshold are configurable.
 - Pick the eye you like from the menu: every style is shown with a preview.
+- Optionally opens at login.
+- In English and Traditional Chinese, following your system language.
 
 The blinking eye is also a hint: we blink far less while looking at a screen.
 
-> Status: early development. The reminder cycle works; the icon design is being chosen and settings are not built yet.
+> Status: early development. The reminder cycle and settings work; the icon design is still being chosen.
 > See [docs/SPEC.md](docs/SPEC.md) for the full specification (in Traditional Chinese).
 
 ## Privacy and security

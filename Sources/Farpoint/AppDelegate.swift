@@ -4,7 +4,11 @@ import FarpointCore
 /// Wires system events into the ReminderEngine and draws its state.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private var engine = ReminderEngine()
+    private let store = SettingsStore()
+    private lazy var engine = ReminderEngine(settings: store.load())
+    private lazy var settingsWindow = SettingsWindowController(
+        model: SettingsModel(settings: store.load()) { [weak self] in self?.applySettings($0) }
+    )
     private let activity = ActivityMonitor()
     private let renderer = IconRenderer()
     private var statusItem: StatusItemController!
@@ -18,8 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     #endif
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if let saved = UserDefaults.standard.string(forKey: Self.iconStyleKey),
-           let style = IconStyle(rawValue: saved) {
+        if let saved = store.iconStyle, let style = IconStyle(rawValue: saved) {
             renderer.style = style
         }
         statusItem = StatusItemController(
@@ -47,6 +50,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard inactive != sessionInactive else { return }
         sessionInactive = inactive
         send(inactive ? .sessionInactive : .sessionActive(now: Date()))
+    }
+
+    /// From the settings window: save, then apply right away.
+    private func applySettings(_ settings: Settings) {
+        store.save(settings)
+        #if DEBUG
+        if fastTime { return }  // fast time keeps its own intervals until turned off
+        #endif
+        engine.settings = settings
+        refresh()
     }
 
     private func send(_ event: ReminderEvent) {
@@ -126,6 +139,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
 
         menu.addItem(.separator())
+        let settings = item(Strings.settings) { $0.settingsWindow.show() }
+        settings.keyEquivalent = ","
+        menu.addItem(settings)
         let quit = item(Strings.quit) { _ in NSApp.terminate(nil) }
         quit.keyEquivalent = "q"
         menu.addItem(quit)
@@ -146,11 +162,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return root
     }
 
-    private static let iconStyleKey = "iconStyle"
-
     private func setIconStyle(_ style: IconStyle) {
         renderer.style = style
-        UserDefaults.standard.set(style.rawValue, forKey: Self.iconStyleKey)
+        store.iconStyle = style.rawValue
         refresh()
     }
 
@@ -204,8 +218,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func toggleFastTime() {
         fastTime.toggle()
-        engine.settings.workInterval = fastTime ? 20 : Settings.default.workInterval
-        engine.settings.remindInterval = fastTime ? 10 : Settings.default.remindInterval
+        let saved = store.load()
+        engine.settings.workInterval = fastTime ? 20 : saved.workInterval
+        engine.settings.remindInterval = fastTime ? 10 : saved.remindInterval
         engine.timing.blinkDuration = fastTime ? 5 : Timing().blinkDuration
         refresh()
     }

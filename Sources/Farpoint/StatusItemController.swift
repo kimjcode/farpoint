@@ -24,7 +24,7 @@ final class StatusItemController: NSObject {
         guard let button = item.button else { return }
         if button.image !== image { button.image = image }
         button.toolTip = label
-        button.setAccessibilityLabel("Farpoint：\(label)")
+        button.setAccessibilityLabel(Strings.accessibilityLabel(label))
     }
 
     @objc private func clicked() {

@@ -8,17 +8,17 @@ enum IconStyle: String, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .lashes: "1 圓眼＋睫毛"
-        case .sleepyLid: "2 慵懶眼皮"
-        case .animeEye: "3 動漫大眼"
-        case .roundedSquare: "4 圓角方眼"
-        case .solid: "5 實心眼"
-        case .twoEyes: "6 雙眼"
-        case .eyebrow: "7 圓眼＋眉毛"
-        case .boldRing: "8 粗框小瞳"
-        case .catFace: "9 小貓臉"
-        case .catEye: "10 貓眼直瞳"
-        case .mochi: "11 麻糬"
+        case .lashes: L("style.lashes")
+        case .sleepyLid: L("style.sleepyLid")
+        case .animeEye: L("style.animeEye")
+        case .roundedSquare: L("style.roundedSquare")
+        case .solid: L("style.solid")
+        case .twoEyes: L("style.twoEyes")
+        case .eyebrow: L("style.eyebrow")
+        case .boldRing: L("style.boldRing")
+        case .catFace: L("style.catFace")
+        case .catEye: L("style.catEye")
+        case .mochi: L("style.mochi")
         }
     }
 }

@@ -1,0 +1,45 @@
+/* Farpoint：繁體中文（台灣用語） */
+
+/* 狀態（選單與 VoiceOver） */
+"status.nextBreak" = "下次休息：還有 %d 分鐘";
+"status.due" = "該看看遠方了（點一下眼睛）";
+"status.resting" = "正在看遠方…";
+"status.paused" = "已暫停，%@ 恢復";
+"accessibility.label" = "Farpoint：%@";
+
+/* 選單 */
+"menu.restNow" = "立即休息";
+"menu.pause" = "暫停";
+"menu.pauseOneHour" = "1 小時";
+"menu.pauseUntilTomorrow" = "到明天";
+"menu.resume" = "恢復";
+"menu.iconStyle" = "圖示樣式";
+"menu.settings" = "設定…";
+"menu.quit" = "結束 Farpoint";
+
+/* 圖示樣式 */
+"style.lashes" = "1 圓眼＋睫毛";
+"style.sleepyLid" = "2 慵懶眼皮";
+"style.animeEye" = "3 動漫大眼";
+"style.roundedSquare" = "4 圓角方眼";
+"style.solid" = "5 實心眼";
+"style.twoEyes" = "6 雙眼";
+"style.eyebrow" = "7 圓眼＋眉毛";
+"style.boldRing" = "8 粗框小瞳";
+"style.catFace" = "9 小貓臉";
+"style.catEye" = "10 貓眼直瞳";
+"style.mochi" = "11 麻糬";
+
+/* 設定視窗 */
+"settings.title" = "Farpoint 設定";
+"settings.section.reminders" = "提醒";
+"settings.section.general" = "一般";
+"settings.workInterval" = "使用多久後提醒";
+"settings.remindInterval" = "沒回應時再提醒間隔";
+"settings.idleThreshold" = "離開多久算休息";
+"settings.off" = "關閉";
+"settings.launchAtLogin" = "登入時自動啟動";
+"settings.login.needsApproval" = "請到「系統設定 → 一般 → 登入項目」允許 Farpoint。";
+"settings.login.failed" = "無法變更登入項目。請先把 Farpoint 移到「應用程式」資料夾再試一次，或到「系統設定 → 一般 → 登入項目」手動加入。";
+"settings.login.openSystemSettings" = "打開登入項目設定";
+"unit.minutes" = "%d 分鐘";
