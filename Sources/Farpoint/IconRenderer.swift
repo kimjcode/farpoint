@@ -3,16 +3,13 @@ import FarpointCore
 
 /// Candidate looks for the menu bar eye (T4). One will be chosen; the rest go.
 enum IconStyle: String, CaseIterable, Sendable {
-    case lashes, sleepyLid, animeEye, roundedSquare, solid, twoEyes
+    case lashes, sleepyLid, twoEyes
     case eyebrow, boldRing, catFace, catEye, mochi
 
     var title: String {
         switch self {
         case .lashes: L("style.lashes")
         case .sleepyLid: L("style.sleepyLid")
-        case .animeEye: L("style.animeEye")
-        case .roundedSquare: L("style.roundedSquare")
-        case .solid: L("style.solid")
         case .twoEyes: L("style.twoEyes")
         case .eyebrow: L("style.eyebrow")
         case .boldRing: L("style.boldRing")
@@ -123,9 +120,6 @@ private func draw(_ style: IconStyle, _ p: Pose) {
     switch style {
     case .lashes: drawLashes(p)
     case .sleepyLid: drawSleepyLid(p)
-    case .animeEye: drawAnimeEye(p)
-    case .roundedSquare: drawRoundedSquare(p)
-    case .solid: drawSolid(p)
     case .twoEyes: drawTwoEyes(p)
     case .eyebrow: drawEyebrow(p)
     case .boldRing: drawBoldRing(p)
@@ -167,42 +161,6 @@ private func drawSleepyLid(_ p: Pose) {
         e.addClip()
         NSRect(x: 0, y: cy + 2.2, width: 18, height: 10).fill()  // heavy upper lid
         NSGraphicsContext.restoreGraphicsState()
-    }
-}
-
-private func drawAnimeEye(_ p: Pose) {
-    let cx: CGFloat = 9, cy: CGFloat = 9
-    if p.closed { lid(cx, cy, 5.2, 2.8, 1.4); return }
-    squashed(cx, cy, p.open) {
-        let e = oval(cx, cy, 5.0, 6.8)
-        stroke(e, 1.3)
-        NSGraphicsContext.saveGraphicsState()
-        e.addClip()
-        let px = cx + p.gx * 0.8, py = cy - 0.6 + p.gy
-        oval(px, py, 3.1, 4.4).fill()
-        clear(oval(px + 0.9, py + 1.8, 1.2, 1.4))
-        clear(oval(px - 1.1, py - 1.8, 0.6, 0.6))
-        NSGraphicsContext.restoreGraphicsState()
-    }
-}
-
-private func drawRoundedSquare(_ p: Pose) {
-    let cx: CGFloat = 9, cy: CGFloat = 9
-    if p.closed { lid(cx, cy, 6.2, 2.6, 1.4); return }
-    squashed(cx, cy, p.open) {
-        let e = NSBezierPath(roundedRect: NSRect(x: 2.4, y: 3.6, width: 13.2, height: 10.8), xRadius: 4.2, yRadius: 4.2)
-        stroke(e, 1.4)
-        pupil(clip: e, cx + p.gx, cy + p.gy, 2.8, highlight: 1.0)
-    }
-}
-
-private func drawSolid(_ p: Pose) {
-    let cx: CGFloat = 9, cy: CGFloat = 9
-    if p.closed { lid(cx, cy, 6.3, 3.0, 2.0); return }
-    squashed(cx, cy, p.open) {
-        oval(cx, cy, 6.6, 6.6).fill()
-        clear(oval(cx + p.gx, cy + p.gy, 3.2, 3.2))
-        oval(cx + p.gx, cy + p.gy, 1.6, 1.6).fill()
     }
 }
 
