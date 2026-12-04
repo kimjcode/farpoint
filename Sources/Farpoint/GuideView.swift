@@ -11,28 +11,27 @@ struct GuideView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 20) {
             Text(Strings.guideIntro)
-            VStack(alignment: .leading, spacing: 10) {
-                Text(Strings.guideStatesTitle).font(.body.weight(.semibold))
-                state(IconPose(mood: .watching), Strings.guideStateWatching)
-                state(IconPose(mood: .due), Strings.guideStateDue)
-                state(IconPose(mood: .resting, gazeX: 1.7, gazeY: 1.1), Strings.guideStateResting)
-                state(IconPose(mood: .paused, openness: 0), Strings.guideStatePaused)
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                Text(Strings.guideUseTitle).font(.body.weight(.semibold))
-                ForEach([Strings.guideUseClick, Strings.guideUseBusy, Strings.guideUseAway, Strings.guideUseMenu], id: \.self) {
-                    Text("• " + $0)
+            InfoSection(symbol: "eye", title: Strings.guideStatesTitle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    state(IconPose(mood: .watching), Strings.guideStateWatching)
+                    state(IconPose(mood: .due), Strings.guideStateDue)
+                    state(IconPose(mood: .resting, gazeX: 1.7, gazeY: 1.1), Strings.guideStateResting)
+                    state(IconPose(mood: .paused, openness: 0), Strings.guideStatePaused)
                 }
+            }
+            InfoSection(symbol: "hand.tap", title: Strings.guideUseTitle) {
+                BulletList(items: [Strings.guideUseClick, Strings.guideUseBusy, Strings.guideUseAway, Strings.guideUseMenu])
             }
             Divider()
             Text(Strings.guideTip)
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }
-        .padding(24)
-        .frame(width: 440, alignment: .leading)
+        .lineSpacing(3)
+        .padding(28)
+        .frame(width: 460, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -44,7 +43,7 @@ struct GuideView: View {
                 .resizable()
                 .frame(width: 28, height: 28)
                 .accessibilityHidden(true)  // the text says the same
-            Text(text)
+            Text(text).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

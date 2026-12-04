@@ -9,37 +9,32 @@ struct KnowledgeView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(Strings.knowledgeRule)
-                .font(.title3.weight(.semibold))
-            section(Strings.knowledgeWhyTitle, Strings.knowledgeWhy)
-            section(Strings.knowledgeHowTitle, Strings.knowledgeHow)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(Strings.knowledgeOfficeTitle).font(.body.weight(.semibold))
-                ForEach([Strings.knowledgeOfficeNoWindow, Strings.knowledgeOfficeDiscreet, Strings.knowledgeOfficeBreaks], id: \.self) {
-                    Text("• " + $0)
-                }
+        VStack(alignment: .leading, spacing: 20) {
+            Highlight(text: Strings.knowledgeRule)
+            InfoSection(symbol: "eye", title: Strings.knowledgeWhyTitle) {
+                Text(Strings.knowledgeWhy)
             }
-            Text(Strings.knowledgeHabit)
-            Text(Strings.knowledgeOrigin)
-                .foregroundStyle(.secondary)
+            InfoSection(symbol: "binoculars", title: Strings.knowledgeHowTitle) {
+                Text(Strings.knowledgeHow)
+            }
+            InfoSection(symbol: "building.2", title: Strings.knowledgeOfficeTitle) {
+                BulletList(items: [Strings.knowledgeOfficeNoWindow, Strings.knowledgeOfficeDiscreet, Strings.knowledgeOfficeBreaks])
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                Text(Strings.knowledgeHabit)
+                Text(Strings.knowledgeOrigin).foregroundStyle(.secondary)
+            }
             Divider()
-            Group {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(Strings.knowledgeSources)
                 Text(Strings.knowledgeDisclaimer)
             }
             .font(.callout)
             .foregroundStyle(.secondary)
         }
-        .padding(24)
-        .frame(width: 440, alignment: .leading)
+        .lineSpacing(3)
+        .padding(28)
+        .frame(width: 460, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func section(_ title: String, _ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.body.weight(.semibold))
-            Text(text)
-        }
     }
 }
