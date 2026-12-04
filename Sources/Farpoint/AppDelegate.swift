@@ -18,6 +18,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     #endif
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if let saved = UserDefaults.standard.string(forKey: Self.iconStyleKey),
+           let style = IconStyle(rawValue: saved) {
+            renderer.style = style
+        }
         statusItem = StatusItemController(
             onRestClick: { [weak self] in self?.send(.iconClicked(now: Date())) },
             makeMenu: { [weak self] in self?.makeMenu() ?? NSMenu() }
@@ -113,6 +117,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             menu.addItem(pause)
         }
 
+        menu.addItem(.separator())
+        menu.addItem(makeIconStyleMenu())
+
         #if DEBUG
         menu.addItem(.separator())
         menu.addItem(makeDebugMenu())
@@ -123,6 +130,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         quit.keyEquivalent = "q"
         menu.addItem(quit)
         return menu
+    }
+
+    /// Lets the user pick the eye, each option shown with its own preview.
+    private func makeIconStyleMenu() -> NSMenuItem {
+        let root = NSMenuItem(title: Strings.iconStyle, action: nil, keyEquivalent: "")
+        let menu = NSMenu()
+        for style in IconStyle.allCases {
+            let option = item(style.title) { $0.setIconStyle(style) }
+            option.image = IconRenderer.render(IconPose(mood: .watching), style: style)
+            option.state = renderer.style == style ? .on : .off
+            menu.addItem(option)
+        }
+        root.submenu = menu
+        return root
+    }
+
+    private static let iconStyleKey = "iconStyle"
+
+    private func setIconStyle(_ style: IconStyle) {
+        renderer.style = style
+        UserDefaults.standard.set(style.rawValue, forKey: Self.iconStyleKey)
+        refresh()
     }
 
     private func item(_ title: String, _ action: @escaping (AppDelegate) -> Void) -> NSMenuItem {
@@ -154,16 +183,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         fast.state = fastTime ? .on : .off
         menu.addItem(fast)
         menu.addItem(.separator())
-
-        let styles = NSMenuItem(title: "圖示風格", action: nil, keyEquivalent: "")
-        let styleMenu = NSMenu()
-        for style in IconStyle.allCases {
-            let s = item(style.title) { $0.renderer.style = style; $0.refresh() }
-            s.state = renderer.style == style ? .on : .off
-            styleMenu.addItem(s)
-        }
-        styles.submenu = styleMenu
-        menu.addItem(styles)
 
         let preview = NSMenuItem(title: "預覽圖示狀態", action: nil, keyEquivalent: "")
         let previewMenu = NSMenu()

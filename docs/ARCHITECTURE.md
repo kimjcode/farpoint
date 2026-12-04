@@ -26,7 +26,7 @@ Sources/
     ├── StatusItemController  圖示、點擊、選單
     ├── IconRenderer     以程式碼繪製各狀態圖示與動畫影格
     ├── ActivityMonitor  閒置秒數、鎖定／睡眠事件 → 送進 ReminderEngine
-    ├── SettingsStore    UserDefaults 讀寫
+    ├── SettingsStore    UserDefaults 讀寫（T8；目前只有圖示樣式 `iconStyle`，暫由 AppDelegate 存取）
     ├── LoginItem        登入時自動啟動
     └── SettingsView     設定視窗（SwiftUI）
 Tests/

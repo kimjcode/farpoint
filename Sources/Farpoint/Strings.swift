@@ -17,6 +17,7 @@ enum Strings {
     static let pauseOneHour = "1 小時"
     static let pauseUntilTomorrow = "到明天"
     static let resume = "恢復"
+    static let iconStyle = "圖示樣式"
     static let quit = "結束 Farpoint"
 
     private static let time: DateFormatter = {

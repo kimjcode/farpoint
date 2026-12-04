@@ -26,6 +26,7 @@ eye icon in your menu bar.
   let the Mac sleep, and the timer starts over.
 - If you're busy, the eye blinks again every 10 minutes. It never gets louder.
 - Work interval, reminder interval and idle threshold are configurable.
+- Pick the eye you like from the menu: every style is shown with a preview.
 
 The blinking eye is also a hint: we blink far less while looking at a screen.
 
