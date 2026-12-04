@@ -14,6 +14,7 @@
 "menu.pauseUntilTomorrow" = "Until Tomorrow";
 "menu.resume" = "Resume";
 "menu.iconStyle" = "Icon Style";
+"menu.about2020" = "About the 20-20-20 Rule…";
 "menu.settings" = "Settings…";
 "menu.quit" = "Quit Farpoint";
 
@@ -40,3 +41,15 @@
 "settings.login.failed" = "Couldn't change the login item. Move Farpoint to the Applications folder and try again, or add it in System Settings → General → Login Items.";
 "settings.login.openSystemSettings" = "Open Login Items Settings";
 "unit.minutes" = "%d min";
+
+/* 20-20-20 card */
+"knowledge.title" = "The 20-20-20 Rule";
+"knowledge.rule" = "Every 20 minutes of screen time, look at something 20 feet (about 6 m) away for 20 seconds.";
+"knowledge.why.title" = "Why it helps";
+"knowledge.why" = "Looking at something close keeps the muscles that focus your eyes working. Looking far away lets them relax. We also blink less while staring at a screen, sometimes only half as often, which leaves eyes dry and tired.";
+"knowledge.how.title" = "How to do it";
+"knowledge.how" = "Look out a window, or at the far side of the room. Blink slowly a few times while you're at it.";
+"knowledge.habit" = "In a study, eye strain and dryness eased while people got reminders, but the benefit was gone a week after the reminders stopped. The habit is what counts.";
+"knowledge.origin" = "Optometrist Jeffrey Anshel came up with the rule in the early 1990s.";
+"knowledge.sources" = "Sources: American Academy of Ophthalmology; Contact Lens & Anterior Eye (2023); Optometry Times (2018).";
+"knowledge.disclaimer" = "Farpoint is a habit tool, not medical advice. If your eyes keep bothering you, see an eye doctor.";

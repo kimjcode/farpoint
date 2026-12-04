@@ -27,6 +27,7 @@ enum Strings {
     static var pauseUntilTomorrow: String { L("menu.pauseUntilTomorrow") }
     static var resume: String { L("menu.resume") }
     static var iconStyle: String { L("menu.iconStyle") }
+    static var about2020: String { L("menu.about2020") }
     static var settings: String { L("menu.settings") }
     static var quit: String { L("menu.quit") }
 
@@ -43,6 +44,19 @@ enum Strings {
     static var loginNeedsApproval: String { L("settings.login.needsApproval") }
     static var loginFailed: String { L("settings.login.failed") }
     static var openLoginItems: String { L("settings.login.openSystemSettings") }
+
+    // MARK: 20-20-20 card
+
+    static var knowledgeTitle: String { L("knowledge.title") }
+    static var knowledgeRule: String { L("knowledge.rule") }
+    static var knowledgeWhyTitle: String { L("knowledge.why.title") }
+    static var knowledgeWhy: String { L("knowledge.why") }
+    static var knowledgeHowTitle: String { L("knowledge.how.title") }
+    static var knowledgeHow: String { L("knowledge.how") }
+    static var knowledgeHabit: String { L("knowledge.habit") }
+    static var knowledgeOrigin: String { L("knowledge.origin") }
+    static var knowledgeSources: String { L("knowledge.sources") }
+    static var knowledgeDisclaimer: String { L("knowledge.disclaimer") }
 
     static func minutes(_ n: Int) -> String {
         String(format: L("unit.minutes"), n)

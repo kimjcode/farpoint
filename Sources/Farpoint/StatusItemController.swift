@@ -27,6 +27,15 @@ final class StatusItemController: NSObject {
         button.setAccessibilityLabel(Strings.accessibilityLabel(label))
     }
 
+    /// Shows a card under the eye. Waits for the menu to finish closing first.
+    func showPopover(_ popover: NSPopover) {
+        DispatchQueue.main.async { [weak self] in
+            guard let button = self?.item.button else { return }
+            NSApp.activate()
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        }
+    }
+
     @objc private func clicked() {
         let event = NSApp.currentEvent
         let wantsMenu = event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true

@@ -29,6 +29,7 @@ Sources/
     ├── ActivityMonitor  閒置秒數、鎖定／睡眠事件 → 送進 ReminderEngine
     ├── LoginItem        登入時自動啟動（SMAppService）
     ├── SettingsView     設定視窗（SwiftUI）；變更立即生效
+    ├── KnowledgeView    20-20-20 小卡片（SwiftUI，以 NSPopover 從圖示下方展開）
     ├── Strings          所有介面文字，經由 `L("key")` 取得在地化字串
     └── DebugTools       Debug 版專用的自我檢查參數
 Support/Localization/
@@ -138,6 +139,7 @@ Debug 版另有幾個不需點選的參數（輸出檔存在 App 沙盒的暫存
 | `--export-icons` | 把所有風格 × 狀態輸出成一張對照圖 |
 | `--dump-strings` | 印出所有介面文字 |
 | `--export-settings` | 把設定視窗輸出成 PNG |
+| `--export-card` | 把 20-20-20 小卡片輸出成 PNG |
 
 加上 `-AppleLanguages '(en)'` 或 `'(zh-Hant)'` 可指定語言，例如：
 

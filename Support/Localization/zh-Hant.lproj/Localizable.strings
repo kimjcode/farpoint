@@ -14,6 +14,7 @@
 "menu.pauseUntilTomorrow" = "到明天";
 "menu.resume" = "恢復";
 "menu.iconStyle" = "圖示樣式";
+"menu.about2020" = "認識 20-20-20 法則…";
 "menu.settings" = "設定…";
 "menu.quit" = "結束 Farpoint";
 
@@ -40,3 +41,15 @@
 "settings.login.failed" = "無法變更登入項目。請先把 Farpoint 移到「應用程式」資料夾再試一次，或到「系統設定 → 一般 → 登入項目」手動加入。";
 "settings.login.openSystemSettings" = "打開登入項目設定";
 "unit.minutes" = "%d 分鐘";
+
+/* 20-20-20 小卡片 */
+"knowledge.title" = "20-20-20 法則";
+"knowledge.rule" = "每看螢幕 20 分鐘，就看向 20 英尺（約 6 公尺）外的地方 20 秒。";
+"knowledge.why.title" = "為什麼有用";
+"knowledge.why" = "看近處時，眼睛負責對焦的肌肉一直在出力；看向遠方能讓它放鬆。盯著螢幕時眨眼也會變少，有時只剩平常的一半，眼睛容易乾澀、疲勞。";
+"knowledge.how.title" = "怎麼做";
+"knowledge.how" = "望向窗外，或房間另一頭最遠的地方。看遠時順便慢慢眨幾下眼。";
+"knowledge.habit" = "研究發現，有提醒時眼睛疲勞與乾澀會減輕，但停止提醒一週後效果就消失了。重點是養成習慣。";
+"knowledge.origin" = "這個法則由美國驗光師 Jeffrey Anshel 在 1990 年代初提出。";
+"knowledge.sources" = "來源：美國眼科學會（AAO）；Contact Lens & Anterior Eye（2023）；Optometry Times（2018）。";
+"knowledge.disclaimer" = "Farpoint 是習慣提醒工具，不是醫療建議。眼睛持續不適，請看眼科醫師。";

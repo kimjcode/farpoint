@@ -27,6 +27,7 @@ eye icon in your menu bar.
 - If you're busy, the eye blinks again every 10 minutes. It never gets louder.
 - Work interval, reminder interval and idle threshold are configurable.
 - Pick the eye you like from the menu: every style is shown with a preview.
+- "About the 20-20-20 Rule…" in the menu opens a short card on why it helps, with sources.
 - Optionally opens at login.
 - In English and Traditional Chinese, following your system language.
 

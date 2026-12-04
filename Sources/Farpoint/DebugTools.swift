@@ -6,6 +6,7 @@ import SwiftUI
 /// Debug-only checks that need no clicks:
 ///   --dump-strings     print every UI string in the current language
 ///   --export-settings  render the settings window to a PNG
+///   --export-card      render the 20-20-20 card to a PNG
 /// Run with `-AppleLanguages '(zh-Hant)'` (or en) to pick the language.
 @MainActor
 enum DebugTools {
@@ -15,10 +16,13 @@ enum DebugTools {
             Strings.status(.nextBreak(minutes: 12)), Strings.status(.due), Strings.status(.resting),
             Strings.status(.paused(until: now)), Strings.accessibilityLabel(Strings.status(.due)),
             Strings.restNow, Strings.pause, Strings.pauseOneHour, Strings.pauseUntilTomorrow, Strings.resume,
-            Strings.iconStyle, Strings.settings, Strings.quit,
+            Strings.iconStyle, Strings.about2020, Strings.settings, Strings.quit,
             Strings.settingsTitle, Strings.sectionReminders, Strings.sectionGeneral, Strings.workInterval,
             Strings.remindInterval, Strings.idleThreshold, Strings.off, Strings.launchAtLogin,
             Strings.loginNeedsApproval, Strings.loginFailed, Strings.openLoginItems, Strings.minutes(20),
+            Strings.knowledgeTitle, Strings.knowledgeRule, Strings.knowledgeWhyTitle, Strings.knowledgeWhy,
+            Strings.knowledgeHowTitle, Strings.knowledgeHow, Strings.knowledgeHabit, Strings.knowledgeOrigin,
+            Strings.knowledgeSources, Strings.knowledgeDisclaimer,
         ]
         lines += IconStyle.allCases.map(\.title)
         print(lines.joined(separator: "\n"))
@@ -28,12 +32,21 @@ enum DebugTools {
     static func exportSettings() -> String {
         let model = SettingsModel(settings: .default) { _ in }
         model.debugShowLoginNote(Strings.loginFailed)
-        let view = NSHostingView(rootView: SettingsView(model: model))
+        return export(SettingsView(model: model), name: "farpoint-settings.png")
+    }
+
+    /// Renders the 20-20-20 card and returns the PNG path.
+    static func exportCard() -> String {
+        export(KnowledgeView().background(Color(nsColor: .windowBackgroundColor)), name: "farpoint-card.png")
+    }
+
+    private static func export(_ root: some View, name: String) -> String {
+        let view = NSHostingView(rootView: root)
         view.frame.size = view.fittingSize
         view.layoutSubtreeIfNeeded()
         let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
         view.cacheDisplay(in: view.bounds, to: rep)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("farpoint-settings.png")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
         try? rep.representation(using: .png, properties: [:])?.write(to: url)
         return url.path
     }
