@@ -18,9 +18,9 @@
 ```
 Sources/
 ├── FarpointCore/        純邏輯，不 import AppKit，可完整單元測試
-│   ├── ReminderEngine   狀態機：輸入事件 → 新狀態
+│   ├── ReminderEngine   狀態機：輸入事件 → 新狀態；輸出呈現資訊
 │   ├── Settings         設定值與預設值、合法範圍
-│   └── Clock            時間來源協定（測試時注入假時鐘）
+│   └── Pause            暫停結束時間（1 小時／到明天）
 └── Farpoint/            App 殼層
     ├── AppDelegate      組裝各元件、App 生命週期
     ├── StatusItemController  圖示、點擊、選單
@@ -38,7 +38,7 @@ Tests/
 ## 3. 狀態機（ReminderEngine）
 
 ```swift
-enum ReminderState {
+enum Phase {
     case working(activeSeconds: TimeInterval)
     case due(since: Date, lastNudgeAt: Date)
     case resting(endsAt: Date)
@@ -46,17 +46,23 @@ enum ReminderState {
 }
 
 enum ReminderEvent {
-    case tick(now: Date, idleSeconds: TimeInterval)  // 每秒一次
+    case tick(now: Date, idleSeconds: TimeInterval)  // 約每秒一次
     case iconClicked(now: Date)
     case restNow(now: Date)
     case pause(until: Date)
-    case resume(now: Date)
+    case resume
     case sessionInactive        // 鎖定、睡眠、螢幕關閉
     case sessionActive(now: Date)
+    #if DEBUG
+    case debugSetRemaining(now: Date, seconds: TimeInterval)
+    case debugNudge(now: Date)
+    #endif
 }
 ```
 
-- `ReminderEngine` 是純值型別的轉移函式：`(state, event, settings) -> state`，另外輸出「目前是否應播放眨眼動畫」等呈現資訊。
+- `ReminderEngine` 是純值型別：`handle(_:)` 處理事件、`presentation(at:)` 輸出圖示種類、狀態文字、點擊是否開始休息。
+- **時間由事件帶入**（`now`），引擎本身不讀系統時鐘，所以測試可以任意快轉，不需要另外的 Clock 協定。
+- 兩次 tick 的間隔若超過閒置門檻（例如睡眠時沒收到通知），視為已休息；時間倒退時不累積負數。
 - 所有轉移規則對應 SPEC §3，每條規則至少一個單元測試。
 
 ## 4. 系統介接（App 層）
