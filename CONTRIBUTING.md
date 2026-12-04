@@ -23,6 +23,9 @@ Requires macOS 14+ and Xcode (or the Command Line Tools) with Swift 6.
 swift test               # unit tests
 scripts/build-app.sh     # build, sign and verify build/Farpoint.app
 open build/Farpoint.app
+
+scripts/build-app.sh --debug   # debug build with a Debug menu (jump to a break, fast time, icon styles)
+open build/debug/Farpoint.app
 ```
 
 - Timing and state rules live in `FarpointCore` and must be covered by unit tests.

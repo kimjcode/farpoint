@@ -2,7 +2,8 @@
 # Builds Farpoint.app from the Swift package, signs it with the
 # sandbox entitlements and the hardened runtime, then verifies both.
 #
-# Usage: scripts/build-app.sh
+# Usage: scripts/build-app.sh [--debug]
+#   --debug            debug build with the Debug menu (build/debug/Farpoint.app)
 #   CODESIGN_IDENTITY  signing identity (default "-" = ad-hoc, local use only)
 set -euo pipefail
 
@@ -10,7 +11,13 @@ cd "$(dirname "$0")/.."
 
 APP_NAME="Farpoint"
 ENTITLEMENTS="Support/${APP_NAME}.entitlements"
+CONFIG="release"
 OUT_DIR="build"
+case "${1:-}" in
+    "") ;;
+    --debug) CONFIG="debug"; OUT_DIR="build/debug" ;;
+    *) echo "usage: $0 [--debug]" >&2; exit 2 ;;
+esac
 APP="${OUT_DIR}/${APP_NAME}.app"
 IDENTITY="${CODESIGN_IDENTITY:--}"
 
@@ -30,9 +37,9 @@ if ents.get("com.apple.security.app-sandbox") is not True:
     sys.exit("error: App Sandbox must be enabled")
 ' "$ALLOWED_ENTITLEMENTS"
 
-echo "==> Building release binary"
-swift build -c release
-BIN_DIR=$(swift build -c release --show-bin-path)
+echo "==> Building ${CONFIG} binary"
+swift build -c "$CONFIG"
+BIN_DIR=$(swift build -c "$CONFIG" --show-bin-path)
 
 echo "==> Assembling ${APP}"
 rm -rf "$APP"

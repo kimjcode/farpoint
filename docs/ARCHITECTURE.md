@@ -108,4 +108,17 @@ enum ReminderEvent {
 | 建置驗證 | 權限白名單、簽章、Hardened Runtime | `scripts/build-app.sh`，CI 每次執行 |
 | 手動驗收 | 圖示觀感、動畫、左右鍵、鎖定／睡眠、減少動態效果、深淺色、VoiceOver | 發版前依 [TASKS.md](TASKS.md) T10 清單 |
 
-開發時可用環境變數縮短時間（例如把 20 分鐘縮成 20 秒）方便手動測試；此開關只在 Debug 建置有效。
+### Debug mode
+
+`scripts/build-app.sh --debug` 建出 `build/debug/Farpoint.app`，選單多一個「🛠 Debug」區塊：
+
+| 項目 | 作用 |
+|---|---|
+| 跳到「時間到」／只剩 10 秒 | 送出 `debugSetRemaining`，不必真的等 20 分鐘 |
+| 立刻再提醒 | 送出 `debugNudge`，馬上再眨一次眼 |
+| 時間加速 | 工作間隔 20 秒、再提醒 10 秒、眨眼 5 秒（閒置門檻不變） |
+| 圖示風格／預覽圖示狀態 | 即時切換，比較 T4 的候選圖示 |
+
+Debug 版另有 `--export-icons` 參數，把所有風格 × 狀態輸出成一張對照圖（存在 App 沙盒的暫存資料夾）。
+
+所有 debug 程式碼都包在 `#if DEBUG` 內，**正式版完全不含**；建置時以 `strings` 檢查可確認。
