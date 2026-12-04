@@ -14,8 +14,8 @@
 "menu.pauseUntilTomorrow" = "到明天";
 "menu.resume" = "恢復";
 "menu.iconStyle" = "圖示樣式";
+"menu.guide" = "使用說明…";
 "menu.about2020" = "認識 20-20-20 法則…";
-"menu.about2020Window" = "認識 20-20-20 法則（視窗）…";
 "menu.settings" = "設定…";
 "menu.quit" = "結束 Farpoint";
 
@@ -49,7 +49,7 @@
 "settings.login.openSystemSettings" = "打開登入項目設定";
 "unit.minutes" = "%d 分鐘";
 
-/* 20-20-20 小卡片 */
+/* 20-20-20 視窗 */
 "knowledge.title" = "20-20-20 法則";
 "knowledge.rule" = "每看螢幕 20 分鐘，就看向 20 英尺（約 6 公尺）外的地方 20 秒。";
 "knowledge.why.title" = "為什麼有用";
@@ -60,3 +60,18 @@
 "knowledge.origin" = "這個法則由美國驗光師 Jeffrey Anshel 在 1990 年代初提出。";
 "knowledge.sources" = "來源：美國眼科學會（AAO）；Contact Lens & Anterior Eye（2023）；Optometry Times（2018）。";
 "knowledge.disclaimer" = "Farpoint 是習慣提醒工具，不是醫療建議。眼睛持續不適，請看眼科醫師。";
+
+/* 使用說明視窗 */
+"guide.title" = "Farpoint 使用說明";
+"guide.intro" = "Farpoint 住在螢幕上方的選單列，那隻眼睛就是它。它會溫柔地提醒你落實 20-20-20 法則，不出聲、不跳通知。";
+"guide.states.title" = "眼睛的樣子";
+"guide.state.watching" = "計時中：記錄你使用電腦的時間。";
+"guide.state.due" = "時間到：眼睛慢慢眨眼，然後變成橘色等你。";
+"guide.state.resting" = "看遠中：眼睛望向遠方 20 秒，你也一起看向 6 公尺外的地方。結束後自動重新計時。";
+"guide.state.paused" = "暫停中：不計時，也不提醒。";
+"guide.use.title" = "怎麼用";
+"guide.use.click" = "時間到時，點一下眼睛，就開始看遠 20 秒。";
+"guide.use.busy" = "在忙？不用理它。它會每隔一段時間（預設 10 分鐘）再眨一次眼，但不會越來越吵。";
+"guide.use.away" = "離開電腦一陣子（預設 5 分鐘）、鎖定螢幕或讓 Mac 睡眠，都算休息過，會自動重新計時。";
+"guide.use.menu" = "其他時候點眼睛，或在眼睛上按右鍵，會打開選單：立即休息、暫停、更換圖示樣式、設定。";
+"guide.tip" = "看不到眼睛？選單列圖示太多時，macOS 可能會把部分圖示藏起來；全螢幕 App 也會遮住選單列。";

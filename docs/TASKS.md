@@ -26,7 +26,8 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 | T9 | [#9](https://github.com/kimjcode/farpoint/issues/9) | 在地化（English／繁體中文） | S | T8 |
 | T10 | [#10](https://github.com/kimjcode/farpoint/issues/10) | 手動驗收與文件同步 | S | T1–T9 |
 | T11 | [#11](https://github.com/kimjcode/farpoint/issues/11) | 發行流程 | M | T10 |
-| T12 | [#12](https://github.com/kimjcode/farpoint/issues/12) | 20-20-20 知識小卡片（SPEC §5.2） | S | T9 |
+| T12 | [#12](https://github.com/kimjcode/farpoint/issues/12) | 認識 20-20-20 法則視窗（SPEC §5.2） | S | T9 |
+| T13 | [#13](https://github.com/kimjcode/farpoint/issues/13) | 使用說明視窗（SPEC §5.3） | S | T12 |
 
 ---
 

@@ -14,6 +14,7 @@ public struct SettingsStore {
         static let remindMinutes = "remindIntervalMinutes"  // 0 = off
         static let idleMinutes = "idleThresholdMinutes"
         static let iconStyle = "iconStyle"
+        static let hasShownGuide = "hasShownGuide"
     }
 
     public func load() -> Settings {
@@ -41,6 +42,12 @@ public struct SettingsStore {
     public var iconStyle: String? {
         get { defaults.string(forKey: Key.iconStyle) }
         nonmutating set { defaults.set(newValue, forKey: Key.iconStyle) }
+    }
+
+    /// The guide opens by itself only on first launch.
+    public var hasShownGuide: Bool {
+        get { defaults.bool(forKey: Key.hasShownGuide) }
+        nonmutating set { defaults.set(newValue, forKey: Key.hasShownGuide) }
     }
 
     private func minutes(_ key: String) -> TimeInterval? {

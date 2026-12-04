@@ -54,4 +54,11 @@ final class SettingsStoreTests: XCTestCase {
         store.iconStyle = "catFace"
         XCTAssertEqual(store.iconStyle, "catFace")
     }
+
+    func testGuideShownOnlyOnce() {
+        let store = SettingsStore(defaults: defaults)
+        XCTAssertFalse(store.hasShownGuide)
+        store.hasShownGuide = true
+        XCTAssertTrue(SettingsStore(defaults: defaults).hasShownGuide)
+    }
 }

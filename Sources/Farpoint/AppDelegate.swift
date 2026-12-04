@@ -9,8 +9,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var settingsWindow = SettingsWindowController(
         model: SettingsModel(settings: store.load()) { [weak self] in self?.applySettings($0) }
     )
-    private lazy var knowledgeCard = KnowledgeView.makePopover()
-    private let knowledgeWindow = KnowledgeWindowController()
+    private let knowledgeWindow = KnowledgeView.makeWindow()
+    private lazy var guideWindow = GuideView.makeWindow { [unowned self] in renderer.style }
     private let activity = ActivityMonitor()
     private let renderer = IconRenderer()
     private var statusItem: StatusItemController!
@@ -35,6 +35,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in MainActor.assumeIsolated { self?.refresh() } }
+
+        if !store.hasShownGuide {
+            store.hasShownGuide = true
+            guideWindow.show()
+        }
 
         tick()
         tickTimer = Self.repeatingTimer(interval: 1, tolerance: 0.3) { [weak self] in self?.tick() }
@@ -141,8 +146,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
 
         menu.addItem(.separator())
-        menu.addItem(item(Strings.about2020) { $0.statusItem.showPopover($0.knowledgeCard) })
-        menu.addItem(item(Strings.about2020Window) { $0.knowledgeWindow.show() })
+        menu.addItem(item(Strings.guide) { $0.guideWindow.show() })
+        menu.addItem(item(Strings.about2020) { $0.knowledgeWindow.show() })
         let settings = item(Strings.settings) { $0.settingsWindow.show() }
         settings.keyEquivalent = ","
         menu.addItem(settings)

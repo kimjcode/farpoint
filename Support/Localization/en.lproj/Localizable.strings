@@ -14,8 +14,8 @@
 "menu.pauseUntilTomorrow" = "Until Tomorrow";
 "menu.resume" = "Resume";
 "menu.iconStyle" = "Icon Style";
+"menu.guide" = "How Farpoint Works…";
 "menu.about2020" = "About the 20-20-20 Rule…";
-"menu.about2020Window" = "About the 20-20-20 Rule (Window)…";
 "menu.settings" = "Settings…";
 "menu.quit" = "Quit Farpoint";
 
@@ -49,7 +49,7 @@
 "settings.login.openSystemSettings" = "Open Login Items Settings";
 "unit.minutes" = "%d min";
 
-/* 20-20-20 card */
+/* 20-20-20 window */
 "knowledge.title" = "The 20-20-20 Rule";
 "knowledge.rule" = "Every 20 minutes of screen time, look at something 20 feet (about 6 m) away for 20 seconds.";
 "knowledge.why.title" = "Why it helps";
@@ -60,3 +60,18 @@
 "knowledge.origin" = "Optometrist Jeffrey Anshel came up with the rule in the early 1990s.";
 "knowledge.sources" = "Sources: American Academy of Ophthalmology; Contact Lens & Anterior Eye (2023); Optometry Times (2018).";
 "knowledge.disclaimer" = "Farpoint is a habit tool, not medical advice. If your eyes keep bothering you, see an eye doctor.";
+
+/* Guide window */
+"guide.title" = "How Farpoint Works";
+"guide.intro" = "Farpoint lives in the menu bar at the top of your screen: it's the eye. It gently reminds you to follow the 20-20-20 rule, with no sounds and no notifications.";
+"guide.states.title" = "What the eye means";
+"guide.state.watching" = "Counting: keeping track of your screen time.";
+"guide.state.due" = "Time's up: the eye blinks slowly, then waits in orange.";
+"guide.state.resting" = "Looking far: the eye gazes into the distance for 20 seconds. Look at something 6 m away with it. Then the timer starts over by itself.";
+"guide.state.paused" = "Paused: no counting, no reminders.";
+"guide.use.title" = "How to use it";
+"guide.use.click" = "When time's up, click the eye to start your 20-second break.";
+"guide.use.busy" = "Busy? Just leave it. It blinks again every so often (10 minutes by default), and never gets louder.";
+"guide.use.away" = "Stepping away for a while (5 minutes by default), locking the screen or letting your Mac sleep counts as a break, and the timer starts over.";
+"guide.use.menu" = "At other times, click the eye or right-click it to open the menu: rest now, pause, change the icon style, settings.";
+"guide.tip" = "Can't see the eye? macOS may hide some icons when the menu bar is full, and full-screen apps hide the menu bar.";

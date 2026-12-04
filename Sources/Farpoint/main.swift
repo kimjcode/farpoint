@@ -15,6 +15,11 @@ if CommandLine.arguments.contains("--export-card") {
     print(DebugTools.exportCard())
     exit(0)
 }
+if CommandLine.arguments.contains("--export-guide") {
+    _ = NSApplication.shared
+    print(DebugTools.exportGuide())
+    exit(0)
+}
 if CommandLine.arguments.contains("--export-icons") {
     // Debug only: render every icon style and pose to a PNG contact sheet.
     let path = IconPreview.exportContactSheet()

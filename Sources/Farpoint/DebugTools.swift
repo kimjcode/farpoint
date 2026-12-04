@@ -6,7 +6,8 @@ import SwiftUI
 /// Debug-only checks that need no clicks:
 ///   --dump-strings     print every UI string in the current language
 ///   --export-settings  render the settings window to a PNG
-///   --export-card      render the 20-20-20 card (and its window version) to PNGs
+///   --export-card      render the 20-20-20 window to a PNG
+///   --export-guide     render the guide window to a PNG
 /// Run with `-AppleLanguages '(zh-Hant)'` (or en) to pick the language.
 @MainActor
 enum DebugTools {
@@ -16,13 +17,16 @@ enum DebugTools {
             Strings.status(.nextBreak(minutes: 12)), Strings.status(.due), Strings.status(.resting),
             Strings.status(.paused(until: now)), Strings.accessibilityLabel(Strings.status(.due)),
             Strings.restNow, Strings.pause, Strings.pauseOneHour, Strings.pauseUntilTomorrow, Strings.resume,
-            Strings.iconStyle, Strings.about2020, Strings.about2020Window, Strings.settings, Strings.quit,
+            Strings.iconStyle, Strings.guide, Strings.about2020, Strings.settings, Strings.quit,
             Strings.settingsTitle, Strings.sectionReminders, Strings.sectionGeneral, Strings.workInterval,
             Strings.remindInterval, Strings.idleThreshold, Strings.off, Strings.launchAtLogin,
             Strings.loginNeedsApproval, Strings.loginFailed, Strings.openLoginItems, Strings.minutes(20),
             Strings.knowledgeTitle, Strings.knowledgeRule, Strings.knowledgeWhyTitle, Strings.knowledgeWhy,
             Strings.knowledgeHowTitle, Strings.knowledgeHow, Strings.knowledgeHabit, Strings.knowledgeOrigin,
             Strings.knowledgeSources, Strings.knowledgeDisclaimer,
+            Strings.guideTitle, Strings.guideIntro, Strings.guideStatesTitle, Strings.guideStateWatching,
+            Strings.guideStateDue, Strings.guideStateResting, Strings.guideStatePaused, Strings.guideUseTitle,
+            Strings.guideUseClick, Strings.guideUseBusy, Strings.guideUseAway, Strings.guideUseMenu, Strings.guideTip,
         ]
         lines += IconStyle.allCases.map(\.title)
         print(lines.joined(separator: "\n"))
@@ -35,11 +39,14 @@ enum DebugTools {
         return export(SettingsView(model: model), name: "farpoint-settings.png")
     }
 
-    /// Renders the 20-20-20 card and returns the PNG path.
+    /// Renders the 20-20-20 window and returns the PNG path.
     static func exportCard() -> String {
-        let background = Color(nsColor: .windowBackgroundColor)
-        _ = export(KnowledgeView(large: true).background(background), name: "farpoint-card-window.png")
-        return export(KnowledgeView().background(background), name: "farpoint-card.png")
+        export(KnowledgeView().background(Color(nsColor: .windowBackgroundColor)), name: "farpoint-card.png")
+    }
+
+    /// Renders the guide (in the default icon style) and returns the PNG path.
+    static func exportGuide() -> String {
+        export(GuideView(style: .lashes).background(Color(nsColor: .windowBackgroundColor)), name: "farpoint-guide.png")
     }
 
     private static func export(_ root: some View, name: String) -> String {

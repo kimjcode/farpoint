@@ -28,7 +28,7 @@ enum Strings {
     static var resume: String { L("menu.resume") }
     static var iconStyle: String { L("menu.iconStyle") }
     static var about2020: String { L("menu.about2020") }
-    static var about2020Window: String { L("menu.about2020Window") }
+    static var guide: String { L("menu.guide") }
     static var settings: String { L("menu.settings") }
     static var quit: String { L("menu.quit") }
 
@@ -46,7 +46,23 @@ enum Strings {
     static var loginFailed: String { L("settings.login.failed") }
     static var openLoginItems: String { L("settings.login.openSystemSettings") }
 
-    // MARK: 20-20-20 card
+    // MARK: Guide window
+
+    static var guideTitle: String { L("guide.title") }
+    static var guideIntro: String { L("guide.intro") }
+    static var guideStatesTitle: String { L("guide.states.title") }
+    static var guideStateWatching: String { L("guide.state.watching") }
+    static var guideStateDue: String { L("guide.state.due") }
+    static var guideStateResting: String { L("guide.state.resting") }
+    static var guideStatePaused: String { L("guide.state.paused") }
+    static var guideUseTitle: String { L("guide.use.title") }
+    static var guideUseClick: String { L("guide.use.click") }
+    static var guideUseBusy: String { L("guide.use.busy") }
+    static var guideUseAway: String { L("guide.use.away") }
+    static var guideUseMenu: String { L("guide.use.menu") }
+    static var guideTip: String { L("guide.tip") }
+
+    // MARK: 20-20-20 window
 
     static var knowledgeTitle: String { L("knowledge.title") }
     static var knowledgeRule: String { L("knowledge.rule") }

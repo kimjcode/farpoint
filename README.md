@@ -9,7 +9,7 @@ Farpoint keeps that habit for you, without getting in your way.
 > while its focusing muscle is fully relaxed. For a healthy eye it is effectively
 > infinity: anything beyond about 6 m. That is where Farpoint sends your eyes.
 
-## How it works (planned)
+## How it works
 
 Farpoint is gentle and silent. It never plays a sound, never sends a
 notification and never covers your screen. Everything happens in one small
@@ -27,7 +27,8 @@ eye icon in your menu bar.
 - If you're busy, the eye blinks again every 10 minutes. It never gets louder.
 - Work interval, reminder interval and idle threshold are configurable.
 - Pick the eye you like from the menu: every style is shown with a preview.
-- "About the 20-20-20 Rule…" in the menu opens a short card on why it helps, with sources.
+- "How Farpoint Works…" in the menu explains the eye and what to do. It also opens once on first launch.
+- "About the 20-20-20 Rule…" explains why the rule helps, with sources.
 - Optionally opens at login.
 - In English and Traditional Chinese, following your system language.
 
