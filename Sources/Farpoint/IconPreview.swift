@@ -9,7 +9,7 @@ enum IconPreview {
         ("blink 50%", IconPose(mood: .due, openness: 0.5)),
         ("blink closed", IconPose(mood: .due, openness: 0)),
         ("due waiting", IconPose(mood: .due)),
-        ("resting", IconPose(mood: .resting, openness: 0.85, gaze: 1.8)),
+        ("resting", IconPose(mood: .resting, gazeX: 1.7, gazeY: 1.1)),
         ("paused", IconPose(mood: .paused, openness: 0)),
     ]
 
@@ -20,9 +20,10 @@ enum IconPreview {
             (NSColor(white: 0.93, alpha: 1), .black),  // light menu bar
             (NSColor(white: 0.16, alpha: 1), .white),  // dark menu bar
         ]
-        let rows = IconStyle.allCases.count * backgrounds.count
-        let width = Int(CGFloat(poses.count) * (cell + pad) + pad)
-        let height = Int(CGFloat(rows) * (cell + pad) + pad)
+        // One row per style: label, then all poses on light, then on dark.
+        let label = 34 * scale, block = CGFloat(poses.count) * (cell + pad)
+        let width = Int(label + block * CGFloat(backgrounds.count) + pad)
+        let height = Int(CGFloat(IconStyle.allCases.count) * (cell + pad) + pad)
 
         let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
                                    bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
@@ -30,18 +31,20 @@ enum IconPreview {
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
 
-        var row = 0
-        for style in IconStyle.allCases {
-            for (bg, ink) in backgrounds {
-                let y = CGFloat(height) - CGFloat(row + 1) * (cell + pad)
+        NSColor.white.setFill()
+        NSRect(x: 0, y: 0, width: width, height: height).fill()
+        for (row, style) in IconStyle.allCases.enumerated() {
+            let y = CGFloat(height) - CGFloat(row + 1) * (cell + pad)
+            NSAttributedString(string: style.title, attributes: [.font: NSFont.boldSystemFont(ofSize: 4 * scale)])
+                .draw(at: NSPoint(x: pad, y: y + cell / 2 - 2.5 * scale))
+            for (side, (bg, ink)) in backgrounds.enumerated() {
+                let x0 = label + CGFloat(side) * block
                 bg.setFill()
-                NSRect(x: 0, y: y - pad / 2, width: CGFloat(width), height: cell + pad).fill()
+                NSRect(x: x0, y: y - pad / 2, width: block, height: cell + pad).fill()
                 for (col, (_, pose)) in poses.enumerated() {
-                    let x = pad + CGFloat(col) * (cell + pad)
-                    let image = IconRenderer.render(pose, style: style)
-                    draw(image, in: NSRect(x: x, y: y, width: cell, height: cell), ink: ink)
+                    let x = x0 + pad / 2 + CGFloat(col) * (cell + pad)
+                    draw(IconRenderer.render(pose, style: style), in: NSRect(x: x, y: y, width: cell, height: cell), ink: ink)
                 }
-                row += 1
             }
         }
         NSGraphicsContext.restoreGraphicsState()
