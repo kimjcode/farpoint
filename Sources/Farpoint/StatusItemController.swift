@@ -23,8 +23,13 @@ final class StatusItemController: NSObject {
     func update(image: NSImage, label: String) {
         guard let button = item.button else { return }
         if button.image !== image { button.image = image }
-        button.toolTip = label
-        button.setAccessibilityLabel(Strings.accessibilityLabel(label))
+        // Only when the text changes: this runs every second (12 times a second while
+        // animating), and re-setting a visible tooltip makes macOS show it again at the
+        // mouse, so it seemed to follow the pointer and slowed the system down.
+        if button.toolTip != label {
+            button.toolTip = label
+            button.setAccessibilityLabel(Strings.accessibilityLabel(label))
+        }
     }
 
     @objc private func clicked() {
