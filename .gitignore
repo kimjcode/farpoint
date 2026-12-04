@@ -1,0 +1,31 @@
+# Build output
+.build/
+build/
+dist/
+DerivedData/
+*.app
+*.dmg
+*.zip
+
+# Swift Package Manager / Xcode user state
+.swiftpm/
+*.xcuserstate
+xcuserdata/
+
+# macOS
+.DS_Store
+
+# Signing material and secrets: never commit these
+*.p12
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+*.keychain
+*.keychain-db
+*.p8
+.env
+.env.*
+
+# Local tool settings
+.claude/settings.local.json
