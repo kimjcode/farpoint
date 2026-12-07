@@ -31,14 +31,8 @@
 "style.puppy" = "E Puppy";
 "style.snail" = "F Snail";
 "style.eagle" = "H Eagle";
-"style.capybara" = "K Capybara";
-"style.puppyMuzzle" = "E1 Puppy, Muzzle";
-"style.puppyTongue" = "E2 Puppy, Tongue";
 "style.puppyProfile" = "E3 Puppy, Side";
-"style.shiba" = "E4 Shiba";
-"style.pigUp" = "K1 Pig, Ears Up";
-"style.pigFlop" = "K2 Pig, Filled Ears";
-"style.pigSolid" = "K3 Pig, Big Snout";
+"style.pig" = "K Pig";
 
 /* Settings window */
 "settings.title" = "Farpoint Settings";
