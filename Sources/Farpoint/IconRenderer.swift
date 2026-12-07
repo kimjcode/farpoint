@@ -112,11 +112,18 @@ final class IconRenderer {
 
     /// Soft amber for "a break is due": visible in light and dark menu bars.
     nonisolated static let dueColor = NSColor(srgbRed: 0.96, green: 0.62, blue: 0.22, alpha: 1)
+    /// Calm teal for "looking far": apart from amber and from the system's accent blue.
+    nonisolated static let restColor = NSColor(srgbRed: 0.16, green: 0.70, blue: 0.66, alpha: 1)
 
     nonisolated static func render(_ pose: IconPose, style: IconStyle) -> NSImage {
-        let colored = pose.mood == .due
+        let color: NSColor? = switch pose.mood {
+        case .due: dueColor
+        case .resting: restColor
+        case .watching, .paused: nil
+        }
+        let colored = color != nil
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
-            let ink = colored ? dueColor : .black
+            let ink = color ?? .black
             ink.setStroke()
             ink.setFill()
             draw(style, Pose(pose))
