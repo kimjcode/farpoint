@@ -260,5 +260,48 @@ final class ReminderEngineTests: XCTestCase {
         h.send(.debugNudge(now: h.now))
         XCTAssertEqual(h.icon, .blinking)
     }
+
+    func testIdleResetIsRecordedOnce() {
+        var h = Harness()
+        h.run(3 * 60)
+        h.run(10, idle: 5 * 60)
+        XCTAssertEqual(h.engine.takeAutoReset(), AutoReset(cause: .idle(seconds: 5 * 60), lostSeconds: 3 * 60))
+        h.run(60, idle: 6 * 60)
+        XCTAssertNil(h.engine.takeAutoReset(), "still away: nothing more was lost")
+    }
+
+    func testLongGapResetIsRecorded() {
+        var h = Harness()
+        h.run(60)
+        h.now += 6 * 60
+        h.send(.tick(now: h.now, idleSeconds: 0))
+        XCTAssertEqual(h.engine.takeAutoReset(), AutoReset(cause: .gap(seconds: 6 * 60), lostSeconds: 60))
+    }
+
+    func testLockResetIsRecordedOnlyWhenTimeWasLost() {
+        var h = Harness()
+        h.run(60)
+        h.send(.sessionInactive)
+        XCTAssertEqual(h.engine.takeAutoReset(), AutoReset(cause: .sessionInactive, lostSeconds: 60))
+        h.send(.sessionActive(now: h.now))
+        h.send(.sessionInactive)
+        XCTAssertNil(h.engine.takeAutoReset())
+    }
+
+    func testStepAwayWhileDueIsRecordedWithoutLostTime() {
+        var h = Harness()
+        h.run(20 * 60)
+        h.run(10, idle: 5 * 60)
+        XCTAssertEqual(h.engine.takeAutoReset(), AutoReset(cause: .idle(seconds: 5 * 60), lostSeconds: nil))
+    }
+
+    func testRestIsNotAnAutoReset() {
+        var h = Harness()
+        h.run(20 * 60)
+        h.send(.iconClicked(now: h.now))
+        h.run(20)
+        XCTAssertTrue(h.isWorkingFromZero, "the rest is over")
+        XCTAssertNil(h.engine.takeAutoReset())
+    }
     #endif
 }

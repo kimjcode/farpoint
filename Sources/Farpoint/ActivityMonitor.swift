@@ -19,6 +19,14 @@ final class ActivityMonitor {
         systemAsleep || displaysAsleep || Self.isScreenLocked()
     }
 
+    #if DEBUG
+    /// Debug only: which of locked, asleep or displays off is true right now.
+    var inactiveCause: String {
+        let causes = [(Self.isScreenLocked(), "鎖定螢幕"), (systemAsleep, "電腦睡眠"), (displaysAsleep, "螢幕關閉")]
+        return causes.filter(\.0).map(\.1).joined(separator: "、")
+    }
+    #endif
+
     /// Calls `onChange` whenever a lock, sleep or display event arrives.
     func start(onChange: @escaping @MainActor () -> Void) {
         let workspace = NSWorkspace.shared.notificationCenter

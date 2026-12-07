@@ -68,6 +68,24 @@ public struct Presentation: Equatable, Sendable {
     public let canRestNow: Bool
 }
 
+#if DEBUG
+/// Debug only: the count went back to zero on its own, not after a rest, a resume
+/// or a launch. Used to find out why a reset felt unexpected.
+public struct AutoReset: Equatable, Sendable {
+    public enum Cause: Equatable, Sendable {
+        /// No keyboard, mouse or trackpad input for this long.
+        case idle(seconds: TimeInterval)
+        /// No tick for this long: the Mac slept or the timer was held back.
+        case gap(seconds: TimeInterval)
+        /// Screen locked, Mac asleep or displays off.
+        case sessionInactive
+    }
+    public let cause: Cause
+    /// Work time counted before the reset; nil when a break was already due.
+    public let lostSeconds: TimeInterval?
+}
+#endif
+
 /// The whole reminder logic as a value type: feed events in, read state out.
 public struct ReminderEngine: Equatable, Sendable {
     public private(set) var phase: Phase = .working(activeSeconds: 0)
@@ -75,6 +93,16 @@ public struct ReminderEngine: Equatable, Sendable {
     public var timing: Timing
     private var lastTickAt: Date?
     private var sessionActive = true
+    #if DEBUG
+    /// The latest automatic reset, until the app takes it.
+    private var autoReset: AutoReset?
+
+    /// Debug only: returns the automatic reset since the last call, if any.
+    public mutating func takeAutoReset() -> AutoReset? {
+        defer { autoReset = nil }
+        return autoReset
+    }
+    #endif
 
     public init(settings: Settings = .default, timing: Timing = Timing()) {
         self.settings = settings
@@ -104,6 +132,9 @@ public struct ReminderEngine: Equatable, Sendable {
         case .sessionInactive:
             sessionActive = false
             if case .paused = phase { break }
+            #if DEBUG
+            noteAutoReset(.sessionInactive)
+            #endif
             phase = .working(activeSeconds: 0)
 
         case let .sessionActive(now):
@@ -144,6 +175,20 @@ public struct ReminderEngine: Equatable, Sendable {
         }
     }
 
+    #if DEBUG
+    /// Records a reset only when it throws away counted time or a due break.
+    private mutating func noteAutoReset(_ cause: AutoReset.Cause) {
+        switch phase {
+        case let .working(active) where active > 0:
+            autoReset = AutoReset(cause: cause, lostSeconds: active)
+        case .due:
+            autoReset = AutoReset(cause: cause, lostSeconds: nil)
+        default:
+            break
+        }
+    }
+    #endif
+
     private mutating func startRest(now: Date) {
         phase = .resting(endsAt: now.addingTimeInterval(timing.restDuration))
     }
@@ -156,6 +201,11 @@ public struct ReminderEngine: Equatable, Sendable {
         guard sessionActive else { return }
 
         let rested = idleSeconds >= settings.idleThreshold || elapsed >= settings.idleThreshold
+        #if DEBUG
+        if rested {
+            noteAutoReset(idleSeconds >= settings.idleThreshold ? .idle(seconds: idleSeconds) : .gap(seconds: elapsed))
+        }
+        #endif
 
         switch phase {
         case let .working(active):

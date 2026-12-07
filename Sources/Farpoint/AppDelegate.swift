@@ -1,5 +1,8 @@
 import AppKit
 import FarpointCore
+#if DEBUG
+import os
+#endif
 
 /// Wires system events into the ReminderEngine and draws its state.
 @MainActor
@@ -21,6 +24,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     #if DEBUG
     private var previewIcon: Presentation.Icon?
     private var fastTime = false
+    /// Why the count went back to zero on its own, newest last.
+    private var resetLog: [(at: Date, text: String)] = []
     #endif
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -32,6 +37,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             makeMenu: { [weak self] in self?.makeMenu() ?? NSMenu() }
         )
         activity.start { [weak self] in self?.syncSession() }
+        #if DEBUG
+        logReset("App 啟動，從頭開始倒數")
+        #endif
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in MainActor.assumeIsolated { self?.refresh() } }
@@ -71,6 +79,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func send(_ event: ReminderEvent) {
         engine.handle(event)
+        #if DEBUG
+        if let reset = engine.takeAutoReset() { logReset(describe(reset)) }
+        #endif
         refresh()
     }
 
@@ -221,8 +232,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         preview.submenu = previewMenu
         menu.addItem(preview)
 
+        let log = NSMenuItem(title: "重新倒數紀錄（\(resetLog.count)）", action: nil, keyEquivalent: "")
+        let logMenu = NSMenu()
+        logMenu.autoenablesItems = false
+        let time = DateFormatter()
+        time.dateFormat = "HH:mm:ss"
+        for entry in resetLog.reversed() {
+            let line = NSMenuItem(title: "\(time.string(from: entry.at))　\(entry.text)", action: nil, keyEquivalent: "")
+            line.isEnabled = false
+            logMenu.addItem(line)
+        }
+        log.submenu = logMenu
+        menu.addItem(log)
+
         root.submenu = menu
         return root
+    }
+
+    private func logReset(_ text: String) {
+        // Also to the unified log, so it outlives a relaunch:
+        // log show --predicate 'subsystem == "io.github.kimjcode.farpoint"' --info --last 1d
+        Logger(subsystem: "io.github.kimjcode.farpoint", category: "reset").notice("\(text, privacy: .public)")
+        resetLog.append((Date(), text))
+        if resetLog.count > 30 { resetLog.removeFirst() }
+    }
+
+    private func describe(_ reset: AutoReset) -> String {
+        let cause = switch reset.cause {
+        case let .idle(seconds): "閒置 \(duration(seconds))（門檻 \(duration(engine.settings.idleThreshold))）"
+        case let .gap(seconds): "計時中斷 \(duration(seconds))（睡眠或計時被延遲）"
+        case .sessionInactive: activity.inactiveCause.isEmpty ? "鎖定／睡眠／螢幕關閉" : activity.inactiveCause
+        }
+        let lost = reset.lostSeconds.map { "，已累積 \(duration($0))" } ?? "，時間到後離開"
+        return cause + lost
+    }
+
+    private func duration(_ seconds: TimeInterval) -> String {
+        let s = Int(seconds.rounded())
+        return s >= 60 ? "\(s / 60) 分 \(s % 60) 秒" : "\(s) 秒"
     }
 
     private func toggleFastTime() {
