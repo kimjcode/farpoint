@@ -33,6 +33,8 @@
 "style.snail" = "蝸牛";
 "style.eagle" = "老鷹";
 "style.random" = "隨機";
+"style.glasses" = "眼鏡";
+"style.alien" = "外星人";
 
 /* 設定視窗 */
 "settings.title" = "Farpoint 設定";

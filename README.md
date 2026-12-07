@@ -51,6 +51,7 @@ Everything happens in one small eye icon in your menu bar.
   blinks while counting are all configurable.
 - Pick the eye you like from the menu: every style is shown with a preview.
   Or choose Random, and the eye changes to another style after every break.
+  Random also hides a couple of eyes you won't find in the menu.
 - "How Farpoint Works…" in the menu explains the eye and what to do. It also opens once on first launch.
 - "About the 20-20-20 Rule…" explains why the rule helps, with sources.
 - Optionally opens at login.

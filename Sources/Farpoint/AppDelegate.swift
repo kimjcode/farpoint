@@ -29,6 +29,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var previewIcon: Presentation.Icon?
     private var fastTime = false
     private var fastBlink = false
+    /// "Random" always picks a hidden style.
+    private var alwaysHidden = false
     /// Why the count went back to zero on its own, newest last.
     private var resetLog: [(at: Date, text: String)] = []
     #endif
@@ -36,7 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         if store.iconStyle == Self.randomStyleKey {
             randomStyle = true
-            renderer.style = IconStyle.allCases.randomElement()!
+            renderer.style = IconStyle.menuCases.randomElement()!
         } else if let saved = store.iconStyle, let style = IconStyle(rawValue: saved) {
             renderer.style = style
         }
@@ -90,7 +92,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let wasResting = isResting
         engine.handle(event)
         if randomStyle, wasResting, case .working = engine.phase {
-            renderer.style = renderer.style.randomOther()  // the break is over: a new eye
+            renderer.style = randomOther()  // the break is over: a new eye
         }
         #if DEBUG
         if let reset = engine.takeAutoReset() { logReset(describe(reset)) }
@@ -195,7 +197,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func makeIconStyleMenu() -> NSMenuItem {
         let root = NSMenuItem(title: Strings.iconStyle, action: nil, keyEquivalent: "")
         let menu = NSMenu()
-        for style in IconStyle.allCases {
+        for style in IconStyle.menuCases {
             let option = item(style.title) { $0.setIconStyle(style) }
             option.image = Self.numberedPreview(style)
             option.state = !randomStyle && renderer.style == style ? .on : .off
@@ -206,16 +208,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         random.image = Self.randomPreview()
         random.state = randomStyle ? .on : .off
         menu.addItem(random)
+        #if DEBUG
+        // Debug only: the hidden styles, to try them without waiting for Random.
+        menu.addItem(.separator())
+        let header = NSMenuItem(title: "隱藏款（Debug）", action: nil, keyEquivalent: "")
+        header.isEnabled = false
+        menu.addItem(header)
+        for style in IconStyle.allCases where IconStyle.hidden.contains(style) {
+            let option = item(style.title) { $0.setIconStyle(style) }
+            option.image = Self.numberedPreview(style)
+            option.state = !randomStyle && renderer.style == style ? .on : .off
+            menu.addItem(option)
+        }
+        #endif
         root.submenu = menu
         return root
     }
 
-    /// The style's number, right-aligned so the previews line up, then its eye:
+    /// The style's number (none for a hidden style), right-aligned so the previews line up, then its eye:
     /// one template image, so both follow the menu's light or dark text color.
     private static func numberedPreview(_ style: IconStyle) -> NSImage {
         let widest = widestNumber
         let font = NSFont.menuFont(ofSize: 0)
-        let number = NSAttributedString(string: "\(style.number)", attributes: [.font: font, .foregroundColor: NSColor.black])
+        let number = NSAttributedString(string: style.number.map(String.init) ?? "", attributes: [.font: font, .foregroundColor: NSColor.black])
         let eye = IconRenderer.render(IconPose(mood: .watching), style: style)
         let gap: CGFloat = 6
         let width = ceil(widest) + gap + 18
@@ -245,14 +260,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private static var widestNumber: CGFloat {
-        NSAttributedString(string: "\(IconStyle.allCases.count)", attributes: [.font: NSFont.menuFont(ofSize: 0)]).size().width
+        NSAttributedString(string: "\(IconStyle.menuCases.count)", attributes: [.font: NSFont.menuFont(ofSize: 0)]).size().width
     }
 
     private func setRandomStyle() {
         randomStyle = true
-        renderer.style = renderer.style.randomOther()
+        renderer.style = randomOther()
         store.iconStyle = Self.randomStyleKey
         refresh()
+    }
+
+    private func randomOther() -> IconStyle {
+        #if DEBUG
+        if alwaysHidden { return renderer.style.randomOther(hiddenChance: 1) }
+        #endif
+        return renderer.style.randomOther()
     }
 
     private func setIconStyle(_ style: IconStyle) {
@@ -294,6 +316,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let blink = item("計時中眨眼加速（約每 3 秒）") { $0.fastBlink.toggle(); $0.refresh() }
         blink.state = fastBlink ? .on : .off
         menu.addItem(blink)
+
+        let hidden = item("隨機一定出隱藏款") { $0.alwaysHidden.toggle() }
+        hidden.state = alwaysHidden ? .on : .off
+        menu.addItem(hidden)
         menu.addItem(.separator())
 
         let preview = NSMenuItem(title: "預覽圖示狀態", action: nil, keyEquivalent: "")

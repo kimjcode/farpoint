@@ -33,6 +33,8 @@
 "style.snail" = "Snail";
 "style.eagle" = "Eagle";
 "style.random" = "Random";
+"style.glasses" = "Glasses";
+"style.alien" = "Alien";
 
 /* Settings window */
 "settings.title" = "Farpoint Settings";

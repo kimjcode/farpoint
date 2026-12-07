@@ -7,13 +7,24 @@ enum IconStyle: String, CaseIterable, Sendable {
     case eyeBear, eyeDog
     case catFace, catBlack, mochi
     case owl, frog, snail, eagle
+    // Hidden: never in the menu, only a rare pick of "Random" (SPEC §4.2).
+    case glasses, alien
 
-    /// Shown before the preview in the menu: 1, 2, 3… in menu order.
-    var number: Int { Self.allCases.firstIndex(of: self)! + 1 }
+    static let hidden: Set<IconStyle> = [.glasses, .alien]
+    /// The styles listed in the menu, in order.
+    static var menuCases: [IconStyle] { allCases.filter { !hidden.contains($0) } }
+
+    /// Shown before the preview in the menu: 1, 2, 3… in menu order. Nil when hidden.
+    var number: Int? { Self.menuCases.firstIndex(of: self).map { $0 + 1 } }
+
+    /// How often "Random" picks a hidden style.
+    static let hiddenChance = 1.0 / 30
 
     /// Any other style, for the "Random" choice: never the one showing now.
-    func randomOther() -> IconStyle {
-        Self.allCases.filter { $0 != self }.randomElement()!
+    /// Now and then (`hiddenChance`) a hidden one, otherwise one from the menu.
+    func randomOther(hiddenChance: Double = IconStyle.hiddenChance) -> IconStyle {
+        let pool = Double.random(in: 0..<1) < hiddenChance ? Array(Self.hidden) : Self.menuCases
+        return pool.filter { $0 != self }.randomElement()!
     }
 
     var title: String {
@@ -30,6 +41,8 @@ enum IconStyle: String, CaseIterable, Sendable {
         case .frog: L("style.frog")
         case .snail: L("style.snail")
         case .eagle: L("style.eagle")
+        case .glasses: L("style.glasses")
+        case .alien: L("style.alien")
         }
     }
 }
@@ -213,9 +226,12 @@ private func draw(_ style: IconStyle, _ p: Pose) {
     case .frog: drawFrog(p)
     case .snail: drawSnail(p)
     case .eagle: drawEagle(p)
+    case .glasses: drawGlasses(p)
+    case .alien: drawAlien(p)
     }
     // Faces and animals place their own "z" where it fits.
-    let ownZ: Set<IconStyle> = [.eyeBear, .eyeDog, .catFace, .catBlack, .mochi, .owl, .frog, .snail, .eagle]
+    let ownZ: Set<IconStyle> = [.eyeBear, .eyeDog, .catFace, .catBlack, .mochi, .owl, .frog, .snail, .eagle,
+                               .glasses, .alien]
     if p.paused, !ownZ.contains(style) { z(13.3, 13.2) }
     if p.starSize > 0.05 {
         let spot = starSpot(style)
@@ -232,6 +248,7 @@ private func starSpot(_ style: IconStyle) -> (x: CGFloat, y: CGFloat, r: CGFloat
     case .owl: (13.0, 16.4, 1.7)      // above the eye, clear of the brow tip
     case .frog: (16.5, 16.6, 1.5)
     case .eagle: (16.4, 16.6, 1.6)
+    case .alien: (16.4, 16.4, 1.4)
     default: (16.4, 16.4, 1.7)
     }
 }
@@ -465,6 +482,40 @@ private func drawEagle(_ p: Pose) {
     beak.close()
     beak.fill()
     if p.paused { z(1.4, 1.2, 3.0) }
+}
+
+// MARK: Hidden styles
+
+/// Thick, rounded-square glasses with a glint: small eyes behind the lenses.
+private func drawGlasses(_ p: Pose) {
+    for x in [4.5, 13.5] as [CGFloat] {
+        let lens = NSBezierPath(roundedRect: NSRect(x: x - 3.8, y: 5.0, width: 7.6, height: 7.0), xRadius: 2.3, yRadius: 2.3)
+        stroke(lens, 1.6)
+        line(x + 1.7, 10.7, x + 2.6, 9.8, 0.8)  // glint
+        if p.closed { lid(x - 0.5, 8.6, 1.6, 0.9, 1.1); continue }
+        squashed(x - 0.5, 8.4, p.open) { oval(x - 0.5 + p.gx * 0.45, 8.4 + p.gy * 0.45, 1.35, 1.45).fill() }
+    }
+    line(8.3, 10.4, 9.7, 10.4, 1.4)  // bridge
+    if p.paused { z(7.7, 13.4, 2.6) }
+}
+
+/// The classic alien: a wide head with a pointed chin and big slanted black eyes.
+private func drawAlien(_ p: Pose) {
+    let head = NSBezierPath()
+    head.move(to: NSPoint(x: 9, y: 1.4))
+    head.curve(to: NSPoint(x: 1.6, y: 10.6), controlPoint1: NSPoint(x: 5.2, y: 2.2), controlPoint2: NSPoint(x: 1.4, y: 6.2))
+    head.curve(to: NSPoint(x: 16.4, y: 10.6), controlPoint1: NSPoint(x: 1.9, y: 17.8), controlPoint2: NSPoint(x: 16.1, y: 17.8))
+    head.curve(to: NSPoint(x: 9, y: 1.4), controlPoint1: NSPoint(x: 16.6, y: 6.2), controlPoint2: NSPoint(x: 12.8, y: 2.2))
+    head.close()
+    stroke(head, 1.2)
+    for (x, a) in [(5.5, -28), (12.5, 28)] as [(CGFloat, CGFloat)] {
+        if p.closed { lid(x, 8.4, 2.6, 1.2, 1.3); continue }
+        squashed(x, 8.0, p.open) {
+            rotated(oval(x, 8.0, 3.2, 1.95), x, 8.0, a).fill()
+            clear(oval(x + 0.7 + p.gx * 0.4, 8.4 + p.gy * 0.35, 0.7, 0.7))
+        }
+    }
+    if p.paused { z(7.8, 11.6, 2.4) }
 }
 
 // MARK: - Parts
