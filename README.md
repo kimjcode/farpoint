@@ -80,8 +80,6 @@ See [SECURITY.md](SECURITY.md) for the full security model and how to report a v
 - When an app is in full screen and the menu bar is hidden, you won't see the reminder.
 - On MacBooks with a notch, macOS may hide menu bar icons when there are too many.
 
-Both are the price of staying silent and permission-free.
-
 ## Build from source
 
 Requires macOS 14 or later and Xcode (or the Xcode Command Line Tools) with Swift 6.

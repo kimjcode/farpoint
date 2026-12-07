@@ -74,8 +74,6 @@ codesign -d --entitlements - build/Farpoint.app
 - App 以全螢幕執行、選單列被隱藏時，你看不到提醒。
 - 在有瀏海的 MacBook 上，選單列圖示太多時，macOS 可能會把它藏起來。
 
-這兩點都是「不出聲、零權限」的代價。
-
 ## 從原始碼建置
 
 需要 macOS 14 以上，以及支援 Swift 6 的 Xcode（或 Xcode Command Line Tools）。
