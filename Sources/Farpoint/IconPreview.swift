@@ -9,7 +9,7 @@ enum IconPreview {
         ("blink 50%", IconPose(mood: .due, openness: 0.5)),
         ("blink closed", IconPose(mood: .due, openness: 0)),
         ("due waiting", IconPose(mood: .due)),
-        ("resting", IconPose(mood: .resting, gazeX: 1.7, gazeY: 1.1)),
+        ("resting", .restingStill),
         ("paused", IconPose(mood: .paused, openness: 0)),
     ]
 

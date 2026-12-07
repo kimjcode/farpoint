@@ -17,7 +17,7 @@ struct GuideView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     state(IconPose(mood: .watching), Strings.guideStateWatching)
                     state(IconPose(mood: .due), Strings.guideStateDue)
-                    state(IconPose(mood: .resting, gazeX: 1.7, gazeY: 1.1), Strings.guideStateResting)
+                    state(.restingStill, Strings.guideStateResting)
                     state(IconPose(mood: .paused, openness: 0), Strings.guideStatePaused)
                 }
             }

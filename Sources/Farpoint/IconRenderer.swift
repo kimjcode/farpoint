@@ -33,9 +33,15 @@ struct IconPose: Hashable, Sendable {
     var mood: Mood
     /// 1 = fully open, 0 = closed. Quantized so frames can be cached.
     var openness: Double = 1
-    /// Pupil offset in points; resting looks up and to the right, into the distance.
+    /// Pupil offset in points; resting looks up to the right, then up to the left.
     var gazeX: Double = 0
     var gazeY: Double = 0
+    /// The far-off star the resting eye looks at: its side (1 right, -1 left) and size (0 hides it).
+    var starSide: Double = 1
+    var starSize: Double = 0
+
+    /// Resting, held still: looking up to the right at the star.
+    static let restingStill = IconPose(mood: .resting, gazeX: 2.8, gazeY: 1.9, starSize: 1)
 
     /// Maps the engine's icon to a pose at time `t` (seconds, any epoch).
     static func make(for icon: Presentation.Icon, at t: TimeInterval, reduceMotion: Bool) -> IconPose {
@@ -48,7 +54,10 @@ struct IconPose: Hashable, Sendable {
         case .waiting:
             return IconPose(mood: .due)
         case .resting:
-            return IconPose(mood: .resting, gazeX: reduceMotion ? 1.7 : gazeDrift(at: t), gazeY: 1.1)
+            guard !reduceMotion else { return restingStill }
+            let (side, out) = lookAround(at: t)
+            return IconPose(mood: .resting, gazeX: step(2.8 * side * out), gazeY: step(0.6 + 1.3 * out),
+                            starSide: side, starSize: (twinkle(at: t) * out * 10).rounded() / 10)
         case .paused:
             return IconPose(mood: .paused, openness: 0)
         }
@@ -66,11 +75,23 @@ struct IconPose: Hashable, Sendable {
         return (open * 10).rounded() / 10
     }
 
-    /// Pupil drifts gently, as if gazing at something far away.
-    private static func gazeDrift(at t: TimeInterval) -> Double {
-        let g = 1.7 + 0.6 * sin(2 * Double.pi * t / 6)
-        return (g * 5).rounded() / 5
+    /// Center → up right → center → up left → center, 1.5 s each, eased: which side
+    /// it looks to (1 right, -1 left) and how far out (0–1).
+    private static func lookAround(at t: TimeInterval) -> (side: Double, out: Double) {
+        let p = t.truncatingRemainder(dividingBy: 6)
+        let leg = Int(p / 1.5)
+        let k = (1 - cos(Double.pi * p.truncatingRemainder(dividingBy: 1.5) / 1.5)) / 2
+        return (leg < 2 ? 1 : -1, leg % 2 == 0 ? k : 1 - k)
     }
+
+    /// The star slowly grows and shrinks instead of flashing; full size whenever the eye
+    /// arrives at a side (1.5 s, 4.5 s).
+    private static func twinkle(at t: TimeInterval) -> Double {
+        0.75 + 0.25 * cos(2 * Double.pi * (t - 1.5) / 1.5)
+    }
+
+    /// 0.2 pt steps, so frames can be cached.
+    private static func step(_ v: Double) -> Double { (v * 5).rounded() / 5 }
 }
 
 /// Draws the eye in code: no image assets.
@@ -112,10 +133,13 @@ final class IconRenderer {
 /// Pose values as CGFloat, for drawing.
 private struct Pose {
     let open: CGFloat, gx: CGFloat, gy: CGFloat, due: Bool, paused: Bool
+    let starSide: CGFloat, starSize: CGFloat
     init(_ p: IconPose) {
         open = p.openness
         gx = p.gazeX
         gy = p.gazeY
+        starSide = p.starSide
+        starSize = p.starSize
         due = p.mood == .due
         paused = p.mood == .paused
     }
@@ -143,6 +167,23 @@ private func draw(_ style: IconStyle, _ p: Pose) {
     // Faces and animals place their own "z" where it fits.
     let ownZ: Set<IconStyle> = [.catFace, .mochi, .owl, .frog, .puppy, .snail, .eagle, .capybara]
     if p.paused, !ownZ.contains(style) { z(13.3, 13.2) }
+    if p.starSize > 0.05 {
+        let spot = starSpot(style)
+        star(9 + (spot.x - 9) * p.starSide, spot.y, spot.r * p.starSize)
+    }
+}
+
+/// Where the star sits when the eye looks up to the right (mirrored for the left),
+/// and its full radius: a top corner, unless ears, eyes or brows are there.
+private func starSpot(_ style: IconStyle) -> (x: CGFloat, y: CGFloat, r: CGFloat) {
+    switch style {
+    case .catFace: (10.6, 16.7, 1.4)  // between the ears
+    case .snail: (9.8, 16.4, 1.4)     // between the eye stalks
+    case .owl: (13.0, 16.4, 1.7)      // above the eye, clear of the brow tip
+    case .frog: (16.5, 16.6, 1.5)
+    case .eagle: (16.4, 16.6, 1.6)
+    default: (16.4, 16.4, 1.7)
+    }
 }
 
 private func drawLashes(_ p: Pose) {
@@ -453,6 +494,28 @@ private func rotated(_ path: NSBezierPath, _ cx: CGFloat, _ cy: CGFloat, _ degre
     let copy = path.copy() as! NSBezierPath
     copy.transform(using: t)
     return copy
+}
+
+/// A small four-point star, far away for the resting eye to look at. A clear gap
+/// around it keeps it apart from the face it overlaps.
+private func star(_ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat) {
+    let path = NSBezierPath()
+    for i in 0..<8 {
+        let a = CGFloat(i) * .pi / 4 + .pi / 2
+        let d = i % 2 == 0 ? r : r * 0.32
+        let point = NSPoint(x: cx + cos(a) * d, y: cy + sin(a) * d)
+        i == 0 ? path.move(to: point) : path.line(to: point)
+    }
+    path.close()
+    let gap = path.copy() as! NSBezierPath
+    gap.lineWidth = 1.4
+    gap.lineJoinStyle = .round
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current?.compositingOperation = .clear
+    gap.stroke()
+    gap.fill()
+    NSGraphicsContext.restoreGraphicsState()
+    path.fill()
 }
 
 /// A small "z" for sleeping.
