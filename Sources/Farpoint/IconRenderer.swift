@@ -4,6 +4,8 @@ import FarpointCore
 /// Looks for the menu bar eye, in menu order: eyes, then faces, then animals.
 enum IconStyle: String, CaseIterable, Sendable {
     case lashes, twoEyes, eyebrow, catEye
+    // Big eye with an animal hint (temporary candidates, while some are chosen).
+    case eyeCat, eyeBunny, eyeBear, eyeDog, eyeOwl
     case catFace
     // Cat face candidates (temporary, while one is chosen).
     case catWhiskers, catEarsFilled, catChubby, catBlack, catSlit
@@ -18,6 +20,11 @@ enum IconStyle: String, CaseIterable, Sendable {
         case .lashes: L("style.lashes")
         case .twoEyes: L("style.twoEyes")
         case .eyebrow: L("style.eyebrow")
+        case .eyeCat: L("style.eyeCat")
+        case .eyeBunny: L("style.eyeBunny")
+        case .eyeBear: L("style.eyeBear")
+        case .eyeDog: L("style.eyeDog")
+        case .eyeOwl: L("style.eyeOwl")
         case .catFace: L("style.catFace")
         case .catWhiskers: L("style.catWhiskers")
         case .catEarsFilled: L("style.catEarsFilled")
@@ -198,6 +205,11 @@ private func draw(_ style: IconStyle, _ p: Pose) {
     case .lashes: drawLashes(p)
     case .twoEyes: drawTwoEyes(p)
     case .eyebrow: drawEyebrow(p)
+    case .eyeCat: drawEyeCat(p)
+    case .eyeBunny: drawEyeBunny(p)
+    case .eyeBear: drawEyeBear(p)
+    case .eyeDog: drawEyeDog(p)
+    case .eyeOwl: drawEyeOwl(p)
     case .catFace: drawCatFace(p)
     case .catWhiskers: drawCatWhiskers(p, filledEars: false)
     case .catEarsFilled: drawCatWhiskers(p, filledEars: true)
@@ -215,7 +227,7 @@ private func draw(_ style: IconStyle, _ p: Pose) {
     case .pig: drawPig(p)
     }
     // Faces and animals place their own "z" where it fits.
-    let ownZ: Set<IconStyle> = [.catFace, .catWhiskers, .catEarsFilled, .catChubby, .catBlack, .catSlit, .mochi, .owl, .frog, .puppy, .snail, .eagle, .pig, .puppyProfile]
+    let ownZ: Set<IconStyle> = [.eyeCat, .eyeBunny, .eyeBear, .eyeDog, .eyeOwl, .catFace, .catWhiskers, .catEarsFilled, .catChubby, .catBlack, .catSlit, .mochi, .owl, .frog, .puppy, .snail, .eagle, .pig, .puppyProfile]
     if p.paused, !ownZ.contains(style) { z(13.3, 13.2) }
     if p.starSize > 0.05 {
         let spot = starSpot(style)
@@ -338,6 +350,57 @@ private func drawMochi(_ p: Pose) {
 }
 
 // MARK: Animals
+
+/// One big eye, like style 1, sized `r`: the subject of the "big eye" styles.
+private func bigEye(_ p: Pose, _ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat) {
+    if p.closed {
+        lid(cx, cy, r, r * 0.45, 1.4)
+        return
+    }
+    squashed(cx, cy, p.open) {
+        let e = oval(cx, cy, r, r)
+        stroke(e, 1.4)
+        pupil(clip: e, cx + p.gx * r / 5.8, cy + p.gy * r / 5.8, r * 0.5, highlight: r * 0.17)
+    }
+}
+
+private func drawEyeCat(_ p: Pose) {
+    for side in [-1, 1] as [CGFloat] {
+        stroke(poly([(9 + side * 3.4, 11.6), (9 + side * 4.6, 16.4), (9 + side * 1.0, 12.9)]), 1.3)
+    }
+    bigEye(p, 9, 7.4, 5.6)
+    if p.paused { z(14.4, 9.0, 2.6) }
+}
+
+private func drawEyeBunny(_ p: Pose) {
+    for (x, a) in [(6.8, 12), (11.2, -12)] as [(CGFloat, CGFloat)] {
+        stroke(rotated(oval(x, 14.2, 1.3, 3.0), x, 14.2, a), 1.2)
+    }
+    clear(oval(9, 6.8, 5.9, 5.9))
+    bigEye(p, 9, 6.8, 5.2)
+    if p.paused { z(14.4, 8.6, 2.6) }
+}
+
+private func drawEyeBear(_ p: Pose) {
+    for x in [4.5, 13.5] as [CGFloat] { stroke(oval(x, 11.9, 2.0, 2.0), 1.2) }
+    clear(oval(9, 7.4, 6.1, 6.1))
+    bigEye(p, 9, 7.4, 5.4)
+    if p.paused { z(7.7, 14.0, 2.6) }
+}
+
+private func drawEyeDog(_ p: Pose) {
+    bigEye(p, 9, 7.6, 5.2)
+    for (x, a) in [(3.4, -32), (14.6, 32)] as [(CGFloat, CGFloat)] {
+        rotated(oval(x, 11.0, 1.7, 3.9), x, 11.0, a).fill()
+    }
+    if p.paused { z(7.7, 14.4, 2.6) }
+}
+
+private func drawEyeOwl(_ p: Pose) {
+    stroke(poly([(2.8, 14.4), (9, 12.6), (15.2, 14.4)]), 1.4)
+    bigEye(p, 9, 6.6, 4.9)
+    if p.paused { z(13.4, 1.0, 2.8) }
+}
 
 /// The cat head of style 5: pointed ears, round cheeks.
 private func catHead() -> NSBezierPath {

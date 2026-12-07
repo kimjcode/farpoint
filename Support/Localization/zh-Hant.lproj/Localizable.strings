@@ -30,6 +30,11 @@
 "style.catBlack" = "黑貓";
 "style.catSlit" = "小貓・直瞳";
 "style.catEye" = "貓眼直瞳";
+"style.eyeCat" = "大眼・貓耳";
+"style.eyeBunny" = "大眼・兔耳";
+"style.eyeBear" = "大眼・熊耳";
+"style.eyeDog" = "大眼・垂耳狗";
+"style.eyeOwl" = "大眼・貓頭鷹眉";
 "style.mochi" = "麻糬";
 "style.owl" = "貓頭鷹";
 "style.frog" = "青蛙";

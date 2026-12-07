@@ -30,6 +30,11 @@
 "style.catBlack" = "Black Cat";
 "style.catSlit" = "Cat, Slit Eyes";
 "style.catEye" = "Cat Eye";
+"style.eyeCat" = "Big Eye, Cat Ears";
+"style.eyeBunny" = "Big Eye, Bunny Ears";
+"style.eyeBear" = "Big Eye, Bear Ears";
+"style.eyeDog" = "Big Eye, Floppy Ears";
+"style.eyeOwl" = "Big Eye, Owl Brow";
 "style.mochi" = "Mochi";
 "style.owl" = "Owl";
 "style.frog" = "Frog";
