@@ -20,19 +20,19 @@
 "menu.quit" = "結束 Farpoint";
 
 /* 圖示樣式 */
-"style.lashes" = "1 圓眼＋睫毛";
-"style.twoEyes" = "6 雙眼";
-"style.eyebrow" = "7 圓眼＋眉毛";
-"style.catFace" = "9 小貓臉";
-"style.catEye" = "10 貓眼直瞳";
-"style.mochi" = "11 麻糬";
-"style.owl" = "A 貓頭鷹";
-"style.frog" = "B 青蛙";
-"style.puppy" = "E 小狗";
-"style.snail" = "F 蝸牛";
-"style.eagle" = "H 老鷹";
-"style.puppyProfile" = "E3 小狗・側臉";
-"style.pig" = "K 小豬";
+"style.lashes" = "圓眼＋睫毛";
+"style.twoEyes" = "雙眼";
+"style.eyebrow" = "圓眼＋眉毛";
+"style.catFace" = "小貓臉";
+"style.catEye" = "貓眼直瞳";
+"style.mochi" = "麻糬";
+"style.owl" = "貓頭鷹";
+"style.frog" = "青蛙";
+"style.puppy" = "小狗";
+"style.snail" = "蝸牛";
+"style.eagle" = "老鷹";
+"style.puppyProfile" = "小狗・側臉";
+"style.pig" = "小豬";
 
 /* 設定視窗 */
 "settings.title" = "Farpoint 設定";

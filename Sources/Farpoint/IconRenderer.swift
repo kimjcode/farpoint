@@ -1,12 +1,14 @@
 import AppKit
 import FarpointCore
 
-/// Candidate looks for the menu bar eye (T4). One will be chosen; the rest go.
+/// Looks for the menu bar eye, in menu order: eyes, then faces, then animals.
 enum IconStyle: String, CaseIterable, Sendable {
-    case lashes, twoEyes
-    case eyebrow, catFace, catEye, mochi
-    case owl, frog, puppy, snail, eagle, pig
-    case puppyProfile
+    case lashes, twoEyes, eyebrow, catEye
+    case catFace, mochi
+    case owl, frog, puppy, puppyProfile, snail, eagle, pig
+
+    /// Shown before the preview in the menu: 1, 2, 3… in menu order.
+    var number: Int { Self.allCases.firstIndex(of: self)! + 1 }
 
     var title: String {
         switch self {

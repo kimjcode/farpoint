@@ -168,18 +168,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return menu
     }
 
-    /// Lets the user pick the eye, each option shown with its own preview.
+    /// Lets the user pick the eye: number, preview, then name.
     private func makeIconStyleMenu() -> NSMenuItem {
         let root = NSMenuItem(title: Strings.iconStyle, action: nil, keyEquivalent: "")
         let menu = NSMenu()
         for style in IconStyle.allCases {
             let option = item(style.title) { $0.setIconStyle(style) }
-            option.image = IconRenderer.render(IconPose(mood: .watching), style: style)
+            option.image = Self.numberedPreview(style)
             option.state = renderer.style == style ? .on : .off
             menu.addItem(option)
         }
         root.submenu = menu
         return root
+    }
+
+    /// The style's number, right-aligned so the previews line up, then its eye:
+    /// one template image, so both follow the menu's light or dark text color.
+    private static func numberedPreview(_ style: IconStyle) -> NSImage {
+        let font = NSFont.menuFont(ofSize: 0)
+        let widest = NSAttributedString(string: "\(IconStyle.allCases.count)", attributes: [.font: font]).size().width
+        let number = NSAttributedString(string: "\(style.number)", attributes: [.font: font, .foregroundColor: NSColor.black])
+        let eye = IconRenderer.render(IconPose(mood: .watching), style: style)
+        let gap: CGFloat = 6
+        let width = ceil(widest) + gap + 18
+        let image = NSImage(size: NSSize(width: width, height: 18), flipped: false) { _ in
+            let size = number.size()
+            number.draw(at: NSPoint(x: ceil(widest) - size.width, y: (18 - size.height) / 2))
+            eye.draw(in: NSRect(x: width - 18, y: 0, width: 18, height: 18))
+            return true
+        }
+        image.isTemplate = true
+        return image
     }
 
     private func setIconStyle(_ style: IconStyle) {

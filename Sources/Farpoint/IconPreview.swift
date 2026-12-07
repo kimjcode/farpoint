@@ -35,7 +35,7 @@ enum IconPreview {
         NSRect(x: 0, y: 0, width: width, height: height).fill()
         for (row, style) in IconStyle.allCases.enumerated() {
             let y = CGFloat(height) - CGFloat(row + 1) * (cell + pad)
-            NSAttributedString(string: style.title, attributes: [.font: NSFont.boldSystemFont(ofSize: 4 * scale)])
+            NSAttributedString(string: "\(style.number) \(style.title)", attributes: [.font: NSFont.boldSystemFont(ofSize: 4 * scale)])
                 .draw(at: NSPoint(x: pad, y: y + cell / 2 - 2.5 * scale))
             for (side, (bg, ink)) in backgrounds.enumerated() {
                 let x0 = label + CGFloat(side) * block

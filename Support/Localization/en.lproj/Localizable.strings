@@ -20,19 +20,19 @@
 "menu.quit" = "Quit Farpoint";
 
 /* Icon styles */
-"style.lashes" = "1 Eye with Lashes";
-"style.twoEyes" = "6 Two Eyes";
-"style.eyebrow" = "7 Eye with Brow";
-"style.catFace" = "9 Cat Face";
-"style.catEye" = "10 Cat Eye";
-"style.mochi" = "11 Mochi";
-"style.owl" = "A Owl";
-"style.frog" = "B Frog";
-"style.puppy" = "E Puppy";
-"style.snail" = "F Snail";
-"style.eagle" = "H Eagle";
-"style.puppyProfile" = "E3 Puppy, Side";
-"style.pig" = "K Pig";
+"style.lashes" = "Eye with Lashes";
+"style.twoEyes" = "Two Eyes";
+"style.eyebrow" = "Eye with Brow";
+"style.catFace" = "Cat Face";
+"style.catEye" = "Cat Eye";
+"style.mochi" = "Mochi";
+"style.owl" = "Owl";
+"style.frog" = "Frog";
+"style.puppy" = "Puppy";
+"style.snail" = "Snail";
+"style.eagle" = "Eagle";
+"style.puppyProfile" = "Puppy, Side";
+"style.pig" = "Pig";
 
 /* Settings window */
 "settings.title" = "Farpoint Settings";
