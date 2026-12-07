@@ -32,6 +32,7 @@
 "style.frog" = "青蛙";
 "style.snail" = "蝸牛";
 "style.eagle" = "老鷹";
+"style.random" = "隨機";
 
 /* 設定視窗 */
 "settings.title" = "Farpoint 設定";

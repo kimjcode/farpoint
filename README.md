@@ -50,6 +50,7 @@ Everything happens in one small eye icon in your menu bar.
 - Work interval, reminder interval, idle threshold and how often the eye
   blinks while counting are all configurable.
 - Pick the eye you like from the menu: every style is shown with a preview.
+  Or choose Random, and the eye changes to another style after every break.
 - "How Farpoint Works…" in the menu explains the eye and what to do. It also opens once on first launch.
 - "About the 20-20-20 Rule…" explains why the rule helps, with sources.
 - Optionally opens at login.

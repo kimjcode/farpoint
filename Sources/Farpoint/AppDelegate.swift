@@ -20,6 +20,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var tickTimer: Timer?
     private var animationTimer: Timer?
     private var sessionInactive = false
+    /// "Random" icon style: switch to another style after each break.
+    private var randomStyle = false
+    /// Stored in place of a style's raw value when "Random" is chosen.
+    private static let randomStyleKey = "random"
 
     #if DEBUG
     private var previewIcon: Presentation.Icon?
@@ -30,7 +34,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     #endif
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if let saved = store.iconStyle, let style = IconStyle(rawValue: saved) {
+        if store.iconStyle == Self.randomStyleKey {
+            randomStyle = true
+            renderer.style = IconStyle.allCases.randomElement()!
+        } else if let saved = store.iconStyle, let style = IconStyle(rawValue: saved) {
             renderer.style = style
         }
         statusItem = StatusItemController(
@@ -80,11 +87,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func send(_ event: ReminderEvent) {
+        let wasResting = isResting
         engine.handle(event)
+        if randomStyle, wasResting, case .working = engine.phase {
+            renderer.style = renderer.style.randomOther()  // the break is over: a new eye
+        }
         #if DEBUG
         if let reset = engine.takeAutoReset() { logReset(describe(reset)) }
         #endif
         refresh()
+    }
+
+    private var isResting: Bool {
+        if case .resting = engine.phase { return true }
+        return false
     }
 
     // MARK: Drawing
@@ -182,9 +198,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         for style in IconStyle.allCases {
             let option = item(style.title) { $0.setIconStyle(style) }
             option.image = Self.numberedPreview(style)
-            option.state = renderer.style == style ? .on : .off
+            option.state = !randomStyle && renderer.style == style ? .on : .off
             menu.addItem(option)
         }
+        menu.addItem(.separator())
+        let random = item(Strings.iconStyleRandom) { $0.setRandomStyle() }
+        random.image = Self.randomPreview()
+        random.state = randomStyle ? .on : .off
+        menu.addItem(random)
         root.submenu = menu
         return root
     }
@@ -192,8 +213,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The style's number, right-aligned so the previews line up, then its eye:
     /// one template image, so both follow the menu's light or dark text color.
     private static func numberedPreview(_ style: IconStyle) -> NSImage {
+        let widest = widestNumber
         let font = NSFont.menuFont(ofSize: 0)
-        let widest = NSAttributedString(string: "\(IconStyle.allCases.count)", attributes: [.font: font]).size().width
         let number = NSAttributedString(string: "\(style.number)", attributes: [.font: font, .foregroundColor: NSColor.black])
         let eye = IconRenderer.render(IconPose(mood: .watching), style: style)
         let gap: CGFloat = 6
@@ -208,7 +229,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return image
     }
 
+    /// A shuffle symbol where the eye goes, so "Random" lines up with the styles.
+    private static func randomPreview() -> NSImage {
+        let width = ceil(widestNumber) + 6 + 18
+        let symbol = NSImage(systemSymbolName: "shuffle", accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: 13, weight: .regular))
+        let image = NSImage(size: NSSize(width: width, height: 18), flipped: false) { _ in
+            guard let symbol else { return true }
+            let s = symbol.size
+            symbol.draw(in: NSRect(x: width - 9 - s.width / 2, y: 9 - s.height / 2, width: s.width, height: s.height))
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
+
+    private static var widestNumber: CGFloat {
+        NSAttributedString(string: "\(IconStyle.allCases.count)", attributes: [.font: NSFont.menuFont(ofSize: 0)]).size().width
+    }
+
+    private func setRandomStyle() {
+        randomStyle = true
+        renderer.style = renderer.style.randomOther()
+        store.iconStyle = Self.randomStyleKey
+        refresh()
+    }
+
     private func setIconStyle(_ style: IconStyle) {
+        randomStyle = false
         renderer.style = style
         store.iconStyle = style.rawValue
         refresh()

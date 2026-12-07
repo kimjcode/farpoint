@@ -17,7 +17,7 @@ enum DebugTools {
             Strings.status(.nextBreak(minutes: 12)), Strings.status(.due), Strings.status(.resting),
             Strings.status(.paused(until: now)), Strings.accessibilityLabel(Strings.status(.due)),
             Strings.restNow, Strings.pause, Strings.pauseOneHour, Strings.pauseUntilTomorrow, Strings.resume,
-            Strings.iconStyle, Strings.guide, Strings.about2020, Strings.settings, Strings.quit,
+            Strings.iconStyle, Strings.iconStyleRandom, Strings.guide, Strings.about2020, Strings.settings, Strings.quit,
             Strings.settingsTitle, Strings.sectionReminders, Strings.sectionGeneral, Strings.workInterval,
             Strings.remindInterval, Strings.idleThreshold, Strings.naturalBlink,
             Strings.naturalBlink(.often), Strings.naturalBlink(.occasional), Strings.off, Strings.launchAtLogin,

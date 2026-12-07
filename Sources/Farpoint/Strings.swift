@@ -27,6 +27,7 @@ enum Strings {
     static var pauseUntilTomorrow: String { L("menu.pauseUntilTomorrow") }
     static var resume: String { L("menu.resume") }
     static var iconStyle: String { L("menu.iconStyle") }
+    static var iconStyleRandom: String { L("style.random") }
     static var about2020: String { L("menu.about2020") }
     static var guide: String { L("menu.guide") }
     static var settings: String { L("menu.settings") }

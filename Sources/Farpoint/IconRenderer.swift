@@ -11,6 +11,11 @@ enum IconStyle: String, CaseIterable, Sendable {
     /// Shown before the preview in the menu: 1, 2, 3… in menu order.
     var number: Int { Self.allCases.firstIndex(of: self)! + 1 }
 
+    /// Any other style, for the "Random" choice: never the one showing now.
+    func randomOther() -> IconStyle {
+        Self.allCases.filter { $0 != self }.randomElement()!
+    }
+
     var title: String {
         switch self {
         case .lashes: L("style.lashes")
