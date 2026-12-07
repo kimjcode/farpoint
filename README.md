@@ -1,38 +1,59 @@
 # Farpoint
 
-**Gentle 20-20-20 eye care for your Mac menu bar.**
+English | [繁體中文](README.zh-Hant.md)
+
+**The 20-20-20 reminder that never interrupts you.**
 
 Every 20 minutes of screen time, look at something 20 feet (6 m) away for 20 seconds.
-Farpoint keeps that habit for you, without getting in your way.
+Farpoint keeps that habit for you with one small eye in your menu bar:
+no pop-ups, no sounds, no permissions.
 
 > In optometry, the *far point* is the farthest distance the eye can focus on
 > while its focusing muscle is fully relaxed. For a healthy eye it is effectively
 > infinity: anything beyond about 6 m. That is where Farpoint sends your eyes.
 
+## Why Farpoint
+
+Most break reminders get uninstalled for the same reason: they go off in the
+middle of a call, a presentation or a train of thought. Farpoint does the opposite.
+
+- **It never interrupts you.** No full-screen break, no dimming, no notification,
+  no sound. Because it never takes over your screen, it doesn't need to watch
+  your microphone or camera to guess when you're in a meeting.
+- **It waits for you.** When time is up, the eye waits until you click it,
+  whenever suits you. A notification is gone in seconds; Farpoint isn't. If you're
+  busy, it blinks again every 10 minutes, and it never gets louder.
+- **The icon shows you what to do.** While counting, the eye blinks naturally,
+  a hint to blink yourself: we blink far less while looking at a screen.
+  During the break it looks into the distance, and so do you.
+- **Zero permissions, and you can check.** The only entitlement is the App Sandbox,
+  and the build fails if anything else is added. See [Privacy and security](#privacy-and-security).
+- **Small and native.** Swift, no third-party dependencies, under 1 MB.
+
+If you want breaks that make you stop, Farpoint isn't for you:
+[Stretchly](https://github.com/hovancik/stretchly) and
+[BreakTimer](https://github.com/tom-james-watson/breaktimer-app) do that well.
+
 ## How it works
 
-Farpoint is gentle and silent. It never plays a sound, never sends a
-notification and never covers your screen. Everything happens in one small
-eye icon in your menu bar.
+Everything happens in one small eye icon in your menu bar.
 
 | The eye… | Meaning |
 |---|---|
-| is open | Counting your screen time. |
-| blinks slowly, then waits in color | 20 minutes are up. Click it. |
-| looks into the distance | Look at something 6 m away for 20 seconds. It returns to normal by itself. |
+| is open and blinks naturally | Counting your screen time. |
+| blinks slowly for about a minute, then waits in amber | 20 minutes are up. Click it. |
+| turns teal and looks into the distance, a small star following its gaze | Look at something 6 m away for 20 seconds. It returns to normal by itself. |
 | sleeps | Paused. |
 
 - Only real screen time counts. Step away for 5 minutes, lock the screen or
   let the Mac sleep, and the timer starts over.
-- If you're busy, the eye blinks again every 10 minutes. It never gets louder.
-- Work interval, reminder interval and idle threshold are configurable.
+- Work interval, reminder interval, idle threshold and how often the eye
+  blinks while counting are all configurable.
 - Pick the eye you like from the menu: every style is shown with a preview.
 - "How Farpoint Works…" in the menu explains the eye and what to do. It also opens once on first launch.
 - "About the 20-20-20 Rule…" explains why the rule helps, with sources.
 - Optionally opens at login.
 - In English and Traditional Chinese, following your system language.
-
-The blinking eye is also a hint: we blink far less while looking at a screen.
 
 > Status: early development. The reminder cycle and settings work; the icon design is still being chosen.
 > See [docs/SPEC.md](docs/SPEC.md) for the full specification (in Traditional Chinese).
@@ -44,14 +65,22 @@ The blinking eye is also a hint: we blink far less while looking at a screen.
 - Sandboxed, with the Hardened Runtime.
 - No third-party dependencies.
 
+Check it yourself. After building, run:
+
+```bash
+codesign -d --entitlements - build/Farpoint.app
+```
+
+The only entitlement listed is `com.apple.security.app-sandbox`.
+
+See [SECURITY.md](SECURITY.md) for the full security model and how to report a vulnerability.
+
 ## Known limitations
 
 - When an app is in full screen and the menu bar is hidden, you won't see the reminder.
 - On MacBooks with a notch, macOS may hide menu bar icons when there are too many.
 
 Both are the price of staying silent and permission-free.
-
-See [SECURITY.md](SECURITY.md) for the full security model and how to report a vulnerability.
 
 ## Build from source
 
@@ -65,12 +94,6 @@ open build/Farpoint.app
 ```
 
 The build is ad-hoc signed for local use.
-
-## 繁體中文
-
-Farpoint 是一個 macOS 選單列小工具，幫你落實「20-20-20 護眼法則」：每看螢幕 20 分鐘，就看向 6 公尺外的遠方 20 秒。
-時間到時，選單列的眼睛會慢慢眨眼；點一下，它會「望向遠方」20 秒，然後自動重新計時。如果你在忙沒處理，每 10 分鐘會再溫柔地眨一次眼。
-不出聲、不跳通知、不搶畫面、不連網，也不需要任何權限。完整規格見 [docs/SPEC.md](docs/SPEC.md)。
 
 ## Contributing
 
