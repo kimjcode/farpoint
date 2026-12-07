@@ -21,10 +21,8 @@
 
 /* 圖示樣式 */
 "style.lashes" = "1 圓眼＋睫毛";
-"style.sleepyLid" = "2 慵懶眼皮";
 "style.twoEyes" = "6 雙眼";
 "style.eyebrow" = "7 圓眼＋眉毛";
-"style.boldRing" = "8 粗框小瞳";
 "style.catFace" = "9 小貓臉";
 "style.catEye" = "10 貓眼直瞳";
 "style.mochi" = "11 麻糬";
@@ -34,6 +32,13 @@
 "style.snail" = "F 蝸牛";
 "style.eagle" = "H 老鷹";
 "style.capybara" = "K 水豚";
+"style.puppyMuzzle" = "E1 小狗・口鼻";
+"style.puppyTongue" = "E2 小狗・吐舌";
+"style.puppyProfile" = "E3 小狗・側臉";
+"style.shiba" = "E4 柴犬";
+"style.pigUp" = "K1 小豬・立耳";
+"style.pigFlop" = "K2 小豬・實心耳";
+"style.pigSolid" = "K3 小豬・大鼻";
 
 /* 設定視窗 */
 "settings.title" = "Farpoint 設定";
