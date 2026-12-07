@@ -20,13 +20,13 @@
 "menu.quit" = "Quit Farpoint";
 
 /* Icon styles */
-"style.lashes" = "Eye with Lashes";
-"style.twoEyes" = "Two Eyes";
-"style.catFace" = "Cat Face";
+"style.lashes" = "Big Eye";
+"style.twoEyes" = "Twin Eyes";
+"style.catFace" = "Kitty";
 "style.catBlack" = "Black Cat";
-"style.catEye" = "Cat Eye";
-"style.eyeBear" = "Big Eye, Bear Ears";
-"style.eyeDog" = "Big Eye, Floppy Ears";
+"style.catEye" = "Cat's Eye";
+"style.eyeBear" = "Little Bear";
+"style.eyeDog" = "Floppy Pup";
 "style.mochi" = "Mochi";
 "style.owl" = "Owl";
 "style.frog" = "Frog";

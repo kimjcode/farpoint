@@ -20,13 +20,13 @@
 "menu.quit" = "結束 Farpoint";
 
 /* 圖示樣式 */
-"style.lashes" = "圓眼＋睫毛";
-"style.twoEyes" = "雙眼";
-"style.catFace" = "小貓臉";
+"style.lashes" = "大眼睛";
+"style.twoEyes" = "雙眸";
+"style.catFace" = "小貓";
 "style.catBlack" = "黑貓";
-"style.catEye" = "貓眼直瞳";
-"style.eyeBear" = "大眼・熊耳";
-"style.eyeDog" = "大眼・垂耳狗";
+"style.catEye" = "貓瞳";
+"style.eyeBear" = "小熊";
+"style.eyeDog" = "垂耳狗";
 "style.mochi" = "麻糬";
 "style.owl" = "貓頭鷹";
 "style.frog" = "青蛙";
