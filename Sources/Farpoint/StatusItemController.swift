@@ -20,15 +20,22 @@ final class StatusItemController: NSObject {
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
     }
 
+    /// The tooltip text. macOS asks for it when it shows the tooltip (see below).
+    private var tooltip = ""
+    private var tooltipRegistered = false
+
     func update(image: NSImage, label: String) {
         guard let button = item.button else { return }
         if button.image !== image { button.image = image }
-        // Only when the text changes: this runs every second (12 times a second while
-        // animating), and re-setting a visible tooltip makes macOS show it again at the
-        // mouse, so it seemed to follow the pointer and slowed the system down.
-        if button.toolTip != label {
-            button.toolTip = label
-            button.setAccessibilityLabel(Strings.accessibilityLabel(label))
+        guard label != tooltip else { return }
+        tooltip = label
+        button.setAccessibilityLabel(Strings.accessibilityLabel(label))
+        // Never set `button.toolTip`: changing a tooltip while macOS still tracks it
+        // makes it reappear at the mouse and linger anywhere on screen. Instead the
+        // tooltip is registered once and its text is fetched each time it is shown.
+        if !tooltipRegistered, !button.bounds.isEmpty {
+            button.addToolTip(button.bounds, owner: self, userData: nil)
+            tooltipRegistered = true
         }
     }
 
@@ -46,5 +53,12 @@ final class StatusItemController: NSObject {
         item.menu = makeMenu()
         item.button?.performClick(nil)  // opens the menu; returns when it closes
         item.menu = nil                 // so the next click comes back to clicked()
+    }
+}
+
+extension StatusItemController: NSViewToolTipOwner {
+    func view(_ view: NSView, stringForToolTip tag: NSView.ToolTipTag, point: NSPoint,
+              userData data: UnsafeMutableRawPointer?) -> String {
+        tooltip
     }
 }
