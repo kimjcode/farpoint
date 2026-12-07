@@ -3,14 +3,10 @@ import FarpointCore
 
 /// Looks for the menu bar eye, in menu order: eyes, then faces, then animals.
 enum IconStyle: String, CaseIterable, Sendable {
-    case lashes, twoEyes, eyebrow, catEye
-    // Big eye with an animal hint (temporary candidates, while some are chosen).
-    case eyeCat, eyeBunny, eyeBear, eyeDog, eyeOwl
-    case catFace
-    // Cat face candidates (temporary, while one is chosen).
-    case catWhiskers, catEarsFilled, catChubby, catBlack, catSlit
-    case mochi
-    case owl, frog, puppy, puppyProfile, snail, eagle, pig
+    case lashes, twoEyes, catEye
+    case eyeBear, eyeDog
+    case catFace, catBlack, mochi
+    case owl, frog, snail, eagle
 
     /// Shown before the preview in the menu: 1, 2, 3… in menu order.
     var number: Int { Self.allCases.firstIndex(of: self)! + 1 }
@@ -19,27 +15,16 @@ enum IconStyle: String, CaseIterable, Sendable {
         switch self {
         case .lashes: L("style.lashes")
         case .twoEyes: L("style.twoEyes")
-        case .eyebrow: L("style.eyebrow")
-        case .eyeCat: L("style.eyeCat")
-        case .eyeBunny: L("style.eyeBunny")
         case .eyeBear: L("style.eyeBear")
         case .eyeDog: L("style.eyeDog")
-        case .eyeOwl: L("style.eyeOwl")
         case .catFace: L("style.catFace")
-        case .catWhiskers: L("style.catWhiskers")
-        case .catEarsFilled: L("style.catEarsFilled")
-        case .catChubby: L("style.catChubby")
         case .catBlack: L("style.catBlack")
-        case .catSlit: L("style.catSlit")
         case .catEye: L("style.catEye")
         case .mochi: L("style.mochi")
         case .owl: L("style.owl")
         case .frog: L("style.frog")
-        case .puppy: L("style.puppy")
         case .snail: L("style.snail")
         case .eagle: L("style.eagle")
-        case .puppyProfile: L("style.puppyProfile")
-        case .pig: L("style.pig")
         }
     }
 }
@@ -185,7 +170,7 @@ final class IconRenderer {
 
 /// Pose values as CGFloat, for drawing.
 private struct Pose {
-    let open: CGFloat, gx: CGFloat, gy: CGFloat, due: Bool, paused: Bool
+    let open: CGFloat, gx: CGFloat, gy: CGFloat, paused: Bool
     let starSide: CGFloat, starSize: CGFloat
     init(_ p: IconPose) {
         open = p.openness
@@ -193,7 +178,6 @@ private struct Pose {
         gy = p.gazeY
         starSide = p.starSide
         starSize = p.starSize
-        due = p.mood == .due
         paused = p.mood == .paused
     }
     /// Below this the eye is drawn as a closed lid.
@@ -204,30 +188,19 @@ private func draw(_ style: IconStyle, _ p: Pose) {
     switch style {
     case .lashes: drawLashes(p)
     case .twoEyes: drawTwoEyes(p)
-    case .eyebrow: drawEyebrow(p)
-    case .eyeCat: drawEyeCat(p)
-    case .eyeBunny: drawEyeBunny(p)
     case .eyeBear: drawEyeBear(p)
     case .eyeDog: drawEyeDog(p)
-    case .eyeOwl: drawEyeOwl(p)
     case .catFace: drawCatFace(p)
-    case .catWhiskers: drawCatWhiskers(p, filledEars: false)
-    case .catEarsFilled: drawCatWhiskers(p, filledEars: true)
-    case .catChubby: drawCatChubby(p)
     case .catBlack: drawCatBlack(p)
-    case .catSlit: drawCatSlit(p)
     case .catEye: drawCatEye(p)
     case .mochi: drawMochi(p)
     case .owl: drawOwl(p)
     case .frog: drawFrog(p)
-    case .puppy: drawPuppy(p)
     case .snail: drawSnail(p)
     case .eagle: drawEagle(p)
-    case .puppyProfile: drawPuppyProfile(p)
-    case .pig: drawPig(p)
     }
     // Faces and animals place their own "z" where it fits.
-    let ownZ: Set<IconStyle> = [.eyeCat, .eyeBunny, .eyeBear, .eyeDog, .eyeOwl, .catFace, .catWhiskers, .catEarsFilled, .catChubby, .catBlack, .catSlit, .mochi, .owl, .frog, .puppy, .snail, .eagle, .pig, .puppyProfile]
+    let ownZ: Set<IconStyle> = [.eyeBear, .eyeDog, .catFace, .catBlack, .mochi, .owl, .frog, .snail, .eagle]
     if p.paused, !ownZ.contains(style) { z(13.3, 13.2) }
     if p.starSize > 0.05 {
         let spot = starSpot(style)
@@ -239,7 +212,7 @@ private func draw(_ style: IconStyle, _ p: Pose) {
 /// and its full radius: a top corner, unless ears, eyes or brows are there.
 private func starSpot(_ style: IconStyle) -> (x: CGFloat, y: CGFloat, r: CGFloat) {
     switch style {
-    case .catFace, .catWhiskers, .catEarsFilled, .catBlack, .catSlit, .pig: (10.6, 16.7, 1.4)  // between the ears
+    case .catFace, .catBlack: (10.6, 16.7, 1.4)  // between the ears
     case .snail: (9.8, 16.4, 1.4)     // between the eye stalks
     case .owl: (13.0, 16.4, 1.7)      // above the eye, clear of the brow tip
     case .frog: (16.5, 16.6, 1.5)
@@ -278,26 +251,6 @@ private func drawTwoEyes(_ p: Pose) {
             pupil(clip: e, cx + p.gx * 0.6, cy - 0.6 + p.gy, 1.9, highlight: 0.6)
         }
     }
-}
-
-private func drawEyebrow(_ p: Pose) {
-    let cx: CGFloat = 9, cy: CGFloat = 7.6
-    if p.closed {
-        lid(cx, cy, 5.6, 2.6, 1.4)
-    } else {
-        squashed(cx, cy, p.open) {
-            let e = oval(cx, cy, 5.5, 5.5)
-            stroke(e, 1.4)
-            pupil(clip: e, cx + p.gx, cy + p.gy, 2.7, highlight: 0.9)
-        }
-    }
-    guard !p.paused else { return }
-    let lift: CGFloat = p.due ? 1.2 : 0  // raised brow when it's time
-    let b = NSBezierPath()
-    b.move(to: NSPoint(x: 4.2, y: 14.6 + lift))
-    b.curve(to: NSPoint(x: 13.8, y: 14.6 + lift),
-            controlPoint1: NSPoint(x: 6.5, y: 16.6 + lift), controlPoint2: NSPoint(x: 11.5, y: 16.6 + lift))
-    stroke(b, 1.3)
 }
 
 private func drawCatFace(_ p: Pose) {
@@ -364,23 +317,6 @@ private func bigEye(_ p: Pose, _ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat) {
     }
 }
 
-private func drawEyeCat(_ p: Pose) {
-    for side in [-1, 1] as [CGFloat] {
-        stroke(poly([(9 + side * 3.4, 11.6), (9 + side * 4.6, 16.4), (9 + side * 1.0, 12.9)]), 1.3)
-    }
-    bigEye(p, 9, 7.4, 5.6)
-    if p.paused { z(14.4, 9.0, 2.6) }
-}
-
-private func drawEyeBunny(_ p: Pose) {
-    for (x, a) in [(6.8, 12), (11.2, -12)] as [(CGFloat, CGFloat)] {
-        stroke(rotated(oval(x, 14.2, 1.3, 3.0), x, 14.2, a), 1.2)
-    }
-    clear(oval(9, 6.8, 5.9, 5.9))
-    bigEye(p, 9, 6.8, 5.2)
-    if p.paused { z(14.4, 8.6, 2.6) }
-}
-
 private func drawEyeBear(_ p: Pose) {
     for x in [4.5, 13.5] as [CGFloat] { stroke(oval(x, 11.9, 2.0, 2.0), 1.2) }
     clear(oval(9, 7.4, 6.1, 6.1))
@@ -396,13 +332,7 @@ private func drawEyeDog(_ p: Pose) {
     if p.paused { z(7.7, 14.4, 2.6) }
 }
 
-private func drawEyeOwl(_ p: Pose) {
-    stroke(poly([(2.8, 14.4), (9, 12.6), (15.2, 14.4)]), 1.4)
-    bigEye(p, 9, 6.6, 4.9)
-    if p.paused { z(13.4, 1.0, 2.8) }
-}
-
-/// The cat head of style 5: pointed ears, round cheeks.
+/// The cat face outline: pointed ears, round cheeks.
 private func catHead() -> NSBezierPath {
     let h = NSBezierPath()
     h.move(to: NSPoint(x: 2.8, y: 10.5))
@@ -417,67 +347,12 @@ private func catHead() -> NSBezierPath {
     return h
 }
 
-/// A small nose and a "ω" mouth under it.
-private func catMouth(y: CGFloat) {
-    let nose = poly([(8.2, y + 1.0), (9.8, y + 1.0), (9, y + 0.1)])
-    nose.close()
-    nose.fill()
-    lid(8.3, y - 0.2, 0.75, 0.7, 1.0)
-    lid(9.7, y - 0.2, 0.75, 0.7, 1.0)
-}
-
 /// Strokes `path` as transparent: lines inside a filled shape.
 private func clearStroke(_ path: NSBezierPath, _ width: CGFloat) {
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current?.compositingOperation = .clear
     stroke(path, width)
     NSGraphicsContext.restoreGraphicsState()
-}
-
-private func drawCatWhiskers(_ p: Pose, filledEars: Bool) {
-    let h = NSBezierPath()
-    h.move(to: NSPoint(x: 3.6, y: 10.0))
-    h.line(to: NSPoint(x: 4.2, y: 16.0))
-    h.line(to: NSPoint(x: 7.4, y: 13.4))
-    h.curve(to: NSPoint(x: 10.6, y: 13.4), controlPoint1: NSPoint(x: 8.4, y: 13.9), controlPoint2: NSPoint(x: 9.6, y: 13.9))
-    h.line(to: NSPoint(x: 13.8, y: 16.0))
-    h.line(to: NSPoint(x: 14.4, y: 10.0))
-    h.curve(to: NSPoint(x: 9, y: 2.6), controlPoint1: NSPoint(x: 15.0, y: 5.4), controlPoint2: NSPoint(x: 12.6, y: 2.6))
-    h.curve(to: NSPoint(x: 3.6, y: 10.0), controlPoint1: NSPoint(x: 5.4, y: 2.6), controlPoint2: NSPoint(x: 3.0, y: 5.4))
-    h.close()
-    stroke(h, 1.2)
-    if filledEars {
-        for ear in [[(3.8, 12.0), (4.2, 16.0), (7.4, 13.4)], [(14.2, 12.0), (13.8, 16.0), (10.6, 13.4)]] as [[(CGFloat, CGFloat)]] {
-            let e = poly(ear)
-            e.close()
-            e.fill()
-        }
-    }
-    dotEyes(p, xs: [6.6, 11.4], y: 8.8, rx: 1.2, ry: 1.4, lidHalfWidth: 1.4)
-    catMouth(y: 6.0)
-    for side in [-1, 1] as [CGFloat] {
-        line(9 + side * 4.6, 6.4, 9 + side * 8.2, 7.2, 0.9)
-        line(9 + side * 4.6, 5.4, 9 + side * 8.2, 4.8, 0.9)
-    }
-    if p.paused { z(7.7, 14.4, 2.6) }
-}
-
-private func drawCatChubby(_ p: Pose) {
-    let body = CGPath(roundedRect: CGRect(x: 1.8, y: 2.4, width: 14.4, height: 10.2),
-                      cornerWidth: 5.0, cornerHeight: 5.0, transform: nil)
-    let ears = CGMutablePath()
-    ears.addLines(between: [CGPoint(x: 3.0, y: 10.0), CGPoint(x: 3.8, y: 15.0), CGPoint(x: 7.4, y: 12.4)])
-    ears.closeSubpath()
-    ears.addLines(between: [CGPoint(x: 15.0, y: 10.0), CGPoint(x: 14.2, y: 15.0), CGPoint(x: 10.6, y: 12.4)])
-    ears.closeSubpath()
-    stroke(NSBezierPath(cgPath: body.union(ears)), 1.2)
-    dotEyes(p, xs: [5.8, 12.2], y: 8.0, rx: 1.15, ry: 1.3, lidHalfWidth: 1.3)
-    catMouth(y: 6.0)
-    for side in [-1, 1] as [CGFloat] {
-        line(9 + side * 3.4, 5.6, 9 + side * 5.6, 6.0, 0.8)
-        line(9 + side * 3.4, 4.8, 9 + side * 5.6, 4.4, 0.8)
-    }
-    if p.paused { z(7.7, 13.4, 2.6) }
 }
 
 private func drawCatBlack(_ p: Pose) {
@@ -496,29 +371,6 @@ private func drawCatBlack(_ p: Pose) {
     let nose = poly([(8.3, 6.2), (9.7, 6.2), (9, 5.4)])
     nose.close()
     clear(nose)
-    if p.paused { z(7.7, 14.6, 2.6) }
-}
-
-private func drawCatSlit(_ p: Pose) {
-    stroke(catHead(), 1.2)
-    for x in [6.1, 11.9] as [CGFloat] {
-        if p.closed { lid(x, 8.7, 1.8, 1.0, 1.1); continue }
-        squashed(x, 8.6, p.open) {
-            let eye = NSBezierPath()
-            eye.move(to: NSPoint(x: x - 2.0, y: 8.6))
-            eye.curve(to: NSPoint(x: x + 2.0, y: 8.6), controlPoint1: NSPoint(x: x - 1.0, y: 10.6), controlPoint2: NSPoint(x: x + 1.0, y: 10.6))
-            eye.curve(to: NSPoint(x: x - 2.0, y: 8.6), controlPoint1: NSPoint(x: x + 1.0, y: 6.6), controlPoint2: NSPoint(x: x - 1.0, y: 6.6))
-            eye.close()
-            stroke(eye, 1.0)
-            NSGraphicsContext.saveGraphicsState()
-            eye.addClip()
-            oval(x + p.gx * 0.4, 8.6 + p.gy * 0.4, 0.45, 1.4).fill()
-            NSGraphicsContext.restoreGraphicsState()
-        }
-    }
-    let nose = poly([(8.4, 5.9), (9.6, 5.9), (9, 5.1)])
-    nose.close()
-    nose.fill()
     if p.paused { z(7.7, 14.6, 2.6) }
 }
 
@@ -567,20 +419,6 @@ private func drawFrog(_ p: Pose) {
     if p.paused { z(7.6, 14.4, 2.8) }
 }
 
-private func drawPuppy(_ p: Pose) {
-    stroke(oval(9, 8, 6, 6.2), 1.3)
-    rotated(oval(3.0, 9.4, 1.9, 3.8), 3.0, 9.4, -18).fill()
-    rotated(oval(15.0, 9.4, 1.9, 3.8), 15.0, 9.4, 18).fill()
-    for x in [6.7, 11.3] as [CGFloat] {
-        if p.closed { lid(x, 9.4, 1.5, 0.9, 1.2); continue }
-        squashed(x, 9.2, p.open) { ball(x + p.gx * 0.4, 9.2 + p.gy * 0.4, 1.35, highlight: 0.45) }
-    }
-    oval(9, 6.3, 1.5, 1.0).fill()
-    lid(8.2, 4.9, 0.8, 0.7, 1.0)
-    lid(9.8, 4.9, 0.8, 0.7, 1.0)
-    if p.paused { z(13.4, 13.8, 3.0) }
-}
-
 /// Eyes on stalks: they stretch out to look far, and pull in to blink.
 private func drawSnail(_ p: Pose) {
     stroke(oval(9, 3.6, 5.6, 2.8), 1.3)
@@ -612,45 +450,6 @@ private func drawEagle(_ p: Pose) {
     beak.close()
     beak.fill()
     if p.paused { z(1.4, 1.2, 3.0) }
-}
-
-/// Round eyes with a highlight that follow the gaze a little.
-private func dogEyes(_ p: Pose, xs: [CGFloat], y: CGFloat, r: CGFloat, follow: CGFloat = 0.3) {
-    for x in xs {
-        if p.closed { lid(x, y + 0.2, r + 0.3, 0.9, 1.2); continue }
-        squashed(x, y, p.open) { ball(x + p.gx * follow, y + p.gy * follow, r, highlight: r * 0.36) }
-    }
-}
-
-/// A dog seen from the side, facing right: round skull, a step down to a long
-/// muzzle, a big nose and a floppy ear.
-private func drawPuppyProfile(_ p: Pose) {
-    let skull = CGPath(ellipseIn: CGRect(x: 2.4, y: 5.2, width: 9.6, height: 9.4), transform: nil)
-    let muzzle = CGPath(roundedRect: CGRect(x: 8.6, y: 4.8, width: 7.8, height: 4.2),
-                        cornerWidth: 2.0, cornerHeight: 2.0, transform: nil)
-    stroke(NSBezierPath(cgPath: skull.union(muzzle)), 1.3)
-    oval(16.0, 8.5, 1.4, 1.15).fill()  // nose
-    let mouth = NSBezierPath()
-    mouth.move(to: NSPoint(x: 15.6, y: 6.6))
-    mouth.curve(to: NSPoint(x: 11.8, y: 6.9), controlPoint1: NSPoint(x: 14.4, y: 5.9), controlPoint2: NSPoint(x: 12.8, y: 6.0))
-    stroke(mouth, 1.0)
-    rotated(oval(5.2, 10.0, 1.8, 3.8), 5.2, 10.0, 22).fill()  // ear, hanging from the top of the head
-    dogEyes(p, xs: [9.4], y: 11.2, r: 1.45, follow: 0.4)
-    if p.paused { z(12.4, 13.6, 3.0) }
-}
-
-private func drawPig(_ p: Pose) {
-    for ear in [[(3.4, 12.0), (2.8, 16.4), (7.2, 13.8)], [(14.6, 12.0), (15.2, 16.4), (10.8, 13.8)]] as [[(CGFloat, CGFloat)]] {
-        let e = poly(ear)
-        e.close()
-        stroke(e, 1.2)
-    }
-    clear(oval(9, 8.0, 6.6, 5.8))
-    stroke(oval(9, 8.0, 6.6, 5.8), 1.3)
-    dotEyes(p, xs: [5.9, 12.1], y: 9.8, rx: 1.0, ry: 1.1, lidHalfWidth: 1.2)
-    stroke(oval(9, 5.6, 3.3, 2.3), 1.2)  // snout
-    for x in [7.9, 10.1] as [CGFloat] { oval(x, 5.6, 0.55, 0.85).fill() }
-    if p.paused { z(7.7, 14.6, 2.6) }
 }
 
 // MARK: - Parts

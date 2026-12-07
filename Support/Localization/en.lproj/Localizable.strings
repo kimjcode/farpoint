@@ -22,27 +22,16 @@
 /* Icon styles */
 "style.lashes" = "Eye with Lashes";
 "style.twoEyes" = "Two Eyes";
-"style.eyebrow" = "Eye with Brow";
 "style.catFace" = "Cat Face";
-"style.catWhiskers" = "Cat, Whiskers";
-"style.catEarsFilled" = "Cat, Filled Ears";
-"style.catChubby" = "Chubby Cat";
 "style.catBlack" = "Black Cat";
-"style.catSlit" = "Cat, Slit Eyes";
 "style.catEye" = "Cat Eye";
-"style.eyeCat" = "Big Eye, Cat Ears";
-"style.eyeBunny" = "Big Eye, Bunny Ears";
 "style.eyeBear" = "Big Eye, Bear Ears";
 "style.eyeDog" = "Big Eye, Floppy Ears";
-"style.eyeOwl" = "Big Eye, Owl Brow";
 "style.mochi" = "Mochi";
 "style.owl" = "Owl";
 "style.frog" = "Frog";
-"style.puppy" = "Puppy";
 "style.snail" = "Snail";
 "style.eagle" = "Eagle";
-"style.puppyProfile" = "Puppy, Side";
-"style.pig" = "Pig";
 
 /* Settings window */
 "settings.title" = "Farpoint Settings";
