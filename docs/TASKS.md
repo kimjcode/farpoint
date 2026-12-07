@@ -1,6 +1,7 @@
 # Farpoint v0.1 任務卡
 
 > 依據：[SPEC.md](SPEC.md)、[ARCHITECTURE.md](ARCHITECTURE.md)
+> 狀態欄對應 GitHub issue 是否已關閉；各任務卡內的勾選框只勾已實際確認的項目。
 > 進度追蹤：[GitHub Issues（v0.1 milestone）](https://github.com/kimjcode/farpoint/milestone/1)
 > 大小：S ≈ 半天內、M ≈ 1 天、L ≈ 2 天以上
 
@@ -13,21 +14,21 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
                                  T6 活動偵測（需 T1、T3）
 ```
 
-| ID | Issue | 任務 | 大小 | 依賴 |
-|---|---|---|---|---|
-| T1 | [#1](https://github.com/kimjcode/farpoint/issues/1) | 技術驗證：Sandbox 內的系統 API | S | — |
-| T2 | [#2](https://github.com/kimjcode/farpoint/issues/2) | 專案結構：拆出 Core 與測試 | S | — |
-| T3 | [#3](https://github.com/kimjcode/farpoint/issues/3) | 核心狀態機 ReminderEngine | M | T2 |
-| T4 | [#4](https://github.com/kimjcode/farpoint/issues/4) | 圖示與動畫原型 | M | — |
-| T5 | [#5](https://github.com/kimjcode/farpoint/issues/5) | 選單列整合（NSStatusItem） | M | T3、T4 |
-| T6 | [#6](https://github.com/kimjcode/farpoint/issues/6) | 活動偵測接線 | S | T1、T3 |
-| T7 | [#7](https://github.com/kimjcode/farpoint/issues/7) | 選單 | S | T5 |
-| T8 | [#8](https://github.com/kimjcode/farpoint/issues/8) | 設定視窗與登入啟動 | M | T7 |
-| T9 | [#9](https://github.com/kimjcode/farpoint/issues/9) | 在地化（English／繁體中文） | S | T8 |
-| T10 | [#10](https://github.com/kimjcode/farpoint/issues/10) | 手動驗收與文件同步 | S | T1–T9 |
-| T11 | [#11](https://github.com/kimjcode/farpoint/issues/11) | 發行流程 | M | T10 |
-| T12 | [#12](https://github.com/kimjcode/farpoint/issues/12) | 認識 20-20-20 法則視窗（SPEC §5.2） | S | T9 |
-| T13 | [#13](https://github.com/kimjcode/farpoint/issues/13) | 使用說明視窗（SPEC §5.3） | S | T12 |
+| ID | Issue | 任務 | 大小 | 依賴 | 狀態 |
+|---|---|---|---|---|---|
+| T1 | [#1](https://github.com/kimjcode/farpoint/issues/1) | 技術驗證：Sandbox 內的系統 API | S | — | ✅ 完成 |
+| T2 | [#2](https://github.com/kimjcode/farpoint/issues/2) | 專案結構：拆出 Core 與測試 | S | — | ✅ 完成 |
+| T3 | [#3](https://github.com/kimjcode/farpoint/issues/3) | 核心狀態機 ReminderEngine | M | T2 | ✅ 完成 |
+| T4 | [#4](https://github.com/kimjcode/farpoint/issues/4) | 圖示與動畫原型 | M | — | 未完成 |
+| T5 | [#5](https://github.com/kimjcode/farpoint/issues/5) | 選單列整合（NSStatusItem） | M | T3、T4 | 未完成 |
+| T6 | [#6](https://github.com/kimjcode/farpoint/issues/6) | 活動偵測接線 | S | T1、T3 | 未完成 |
+| T7 | [#7](https://github.com/kimjcode/farpoint/issues/7) | 選單 | S | T5 | 未完成 |
+| T8 | [#8](https://github.com/kimjcode/farpoint/issues/8) | 設定視窗與登入啟動 | M | T7 | 未完成 |
+| T9 | [#9](https://github.com/kimjcode/farpoint/issues/9) | 在地化（English／繁體中文） | S | T8 | ✅ 完成 |
+| T10 | [#10](https://github.com/kimjcode/farpoint/issues/10) | 手動驗收與文件同步 | S | T1–T9 | 未完成 |
+| T11 | [#11](https://github.com/kimjcode/farpoint/issues/11) | 發行流程 | M | T10 | 未完成 |
+| T12 | [#12](https://github.com/kimjcode/farpoint/issues/12) | 認識 20-20-20 法則視窗（SPEC §5.2） | S | T9 | ✅ 完成 |
+| T13 | [#13](https://github.com/kimjcode/farpoint/issues/13) | 使用說明視窗（SPEC §5.3） | S | T12 | 未完成 |
 
 ---
 
@@ -72,7 +73,7 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 **目標**：在 `FarpointCore` 實作 SPEC §3 的完整狀態與規則，100% 以測試驅動。
 
 **內容**
-- `ReminderState`、`ReminderEvent`、`Settings`、`Clock` 協定（見 ARCHITECTURE §3）。
+- `Phase`、`ReminderEvent`、`Settings`（見 ARCHITECTURE §3）。時間由事件帶入，不需要 Clock 協定。
 - 轉移函式輸出新狀態，以及呈現資訊：目前是否在眨眼、剩餘分鐘數、狀態文字種類。
 
 **驗收標準**（每條至少一個測試，使用假時鐘）
@@ -101,8 +102,8 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
   - 時間到：慢慢眨眼的影格序列 ＋ 帶柔和顏色的靜態眼睛。
   - 看遠 20 秒：「望向遠方」動畫（眼睛輪流看右上、左上，看的那一側出現小星星）。
   - 暫停中：閉眼睡覺。
-- Debug 選單「圖示風格」與「預覽圖示狀態」可即時切換；`Farpoint --export-icons`（Debug 版）輸出所有風格與狀態的對照圖。
-- 提供候選風格。目前 11 種候選見 [SPEC §4.1](SPEC.md#41-候選圖示t4選定中)。
+- 選單「圖示樣式」與 Debug 選單「預覽圖示狀態」可即時切換；`Farpoint --export-icons`（Debug 版）輸出所有風格與狀態的對照圖。
+- 提供候選風格。目前 12 種候選見 [SPEC §4.1](SPEC.md#41-候選圖示t4選定中)。
 - 選單「圖示樣式」讓使用者自選（每款附預覽圖），選擇存在 UserDefaults，重開 App 仍保留。
 
 **驗收標準**
@@ -126,7 +127,7 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 - 點擊：時間到時左鍵 → 開始休息；其他狀態左鍵 → 選單；右鍵／Control＋點擊 → 選單。
 - 監聽「減少動態效果」設定變更。
 - VoiceOver 標籤隨狀態更新。
-- Debug mode（只在 `scripts/build-app.sh --debug` 建置中存在，以 `#if DEBUG` 排除於正式版）：選單多一個「🛠 Debug」區塊，可跳到「時間到」、只剩 10 秒、立刻再提醒、時間加速（20 分 → 20 秒、再提醒 10 秒）、計時中眨眼加速（約每 3 秒）、切換圖示風格、預覽各圖示狀態、查看重新倒數紀錄（自動歸零的時間與原因）。
+- Debug mode（只在 `scripts/build-app.sh --debug` 建置中存在，以 `#if DEBUG` 排除於正式版）：選單多一個「🛠 Debug」區塊，可跳到「時間到」、只剩 10 秒、立刻再提醒、時間加速（20 分 → 20 秒、再提醒 10 秒）、計時中眨眼加速（約每 3 秒）、預覽各圖示狀態、查看重新倒數紀錄（自動歸零的時間與原因）。
 
 **驗收標準**
 - [ ] 縮短時間模式下，完整走過「計時 → 時間到 → 點擊 → 看遠 → 自動回到計時」。
@@ -157,7 +158,7 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 
 **內容**
 - 狀態文字（四種，見 SPEC §5.1）。
-- 立即休息、暫停 ▸ 1 小時／到明天、恢復、圖示樣式 ▸、設定…、結束 Farpoint。
+- 立即休息、暫停 ▸ 1 小時／到明天、恢復、圖示樣式 ▸、使用說明…、認識 20-20-20 法則…、設定…、結束 Farpoint。
 
 **驗收標準**
 - [ ] 每個項目都能正確觸發對應的狀態轉移。
@@ -171,7 +172,7 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 **目標**：實作 SPEC §6 的設定。
 
 **內容**
-- SwiftUI 設定視窗：工作間隔、再提醒間隔、閒置門檻、登入時自動啟動。
+- SwiftUI 設定視窗：工作間隔、再提醒間隔、閒置門檻、計時中眨眼、登入時自動啟動。
 - `SettingsStore`：UserDefaults 讀寫，變更即時生效。
 - `LoginItem`：依 T1 結論使用 `SMAppService`。
 
@@ -236,6 +237,6 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 
 ## Backlog（v0.1 之後）
 
-- 眨眼節奏可調整（體驗 T4 預設節奏後再決定）。
+- 時間到的眨眼節奏可調整（計時中的眨眼頻率已可在設定調整，見 SPEC §6）。
 - 貓咪主題的提醒動畫（僅限「時間到」那一刻）。
 - 休息時加「慢慢完整眨眼 5 次」提示。

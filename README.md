@@ -41,7 +41,7 @@ Everything happens in one small eye icon in your menu bar.
 | The eye… | Meaning |
 |---|---|
 | is open and blinks naturally | Counting your screen time. |
-| blinks slowly for about a minute, then waits in amber | 20 minutes are up. Click it. |
+| blinks slowly for about a minute, then waits in orange | 20 minutes are up. Click it. |
 | turns teal and looks into the distance, a small star following its gaze | Look at something 6 m away for 20 seconds. It returns to normal by itself. |
 | sleeps | Paused. |
 

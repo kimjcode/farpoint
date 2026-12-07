@@ -70,9 +70,9 @@
 "guide.title" = "Farpoint 使用說明";
 "guide.intro" = "Farpoint 住在螢幕上方的選單列，那隻眼睛就是它。它會溫柔地提醒你落實 20-20-20 法則，不出聲、不跳通知。";
 "guide.states.title" = "眼睛的樣子";
-"guide.state.watching" = "計時中：記錄你使用電腦的時間。";
+"guide.state.watching" = "計時中：記錄你使用電腦的時間。眼睛會不時自然眨眼，提醒你也眨眨眼。";
 "guide.state.due" = "時間到：眼睛慢慢眨眼，然後變成橘色等你。";
-"guide.state.resting" = "看遠中：眼睛望向遠方 20 秒，你也一起看向 6 公尺外的地方。結束後自動重新計時。";
+"guide.state.resting" = "看遠中：眼睛變成藍綠色，望向遠方 20 秒，你也一起看向 6 公尺外的地方。結束後自動重新計時。";
 "guide.state.paused" = "暫停中：不計時，也不提醒。";
 "guide.use.title" = "怎麼用";
 "guide.use.click" = "時間到時，點一下眼睛，就開始看遠 20 秒。";

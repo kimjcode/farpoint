@@ -70,9 +70,9 @@
 "guide.title" = "How Farpoint Works";
 "guide.intro" = "Farpoint lives in the menu bar at the top of your screen: it's the eye. It gently reminds you to follow the 20-20-20 rule, with no sounds and no notifications.";
 "guide.states.title" = "What the eye means";
-"guide.state.watching" = "Counting: keeping track of your screen time.";
+"guide.state.watching" = "Counting: keeping track of your screen time. The eye blinks naturally from time to time, a reminder to blink yourself.";
 "guide.state.due" = "Time's up: the eye blinks slowly, then waits in orange.";
-"guide.state.resting" = "Looking far: the eye gazes into the distance for 20 seconds. Look at something 6 m away with it. Then the timer starts over by itself.";
+"guide.state.resting" = "Looking far: the eye turns teal and gazes into the distance for 20 seconds. Look at something 6 m away with it. Then the timer starts over by itself.";
 "guide.state.paused" = "Paused: no counting, no reminders.";
 "guide.use.title" = "How to use it";
 "guide.use.click" = "When time's up, click the eye to start your 20-second break.";

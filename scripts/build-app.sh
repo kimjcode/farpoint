@@ -22,7 +22,7 @@ APP="${OUT_DIR}/${APP_NAME}.app"
 IDENTITY="${CODESIGN_IDENTITY:--}"
 
 # Every entitlement must be listed here. Adding one is a security decision:
-# update this list, SECURITY.md and the README in the same change.
+# update this list, SECURITY.md and both READMEs in the same change.
 ALLOWED_ENTITLEMENTS="com.apple.security.app-sandbox"
 
 echo "==> Checking entitlements allowlist"

@@ -20,11 +20,11 @@ Sources/
 ├── FarpointCore/        純邏輯，不 import AppKit，可完整單元測試
 │   ├── ReminderEngine   狀態機：輸入事件 → 新狀態；輸出呈現資訊
 │   ├── Settings         設定值與預設值、合法範圍
-│   ├── SettingsStore    UserDefaults 讀寫（以整數分鐘儲存，讀取時校正到合法選項）
+│   ├── SettingsStore    UserDefaults 讀寫（時間以整數分鐘儲存，讀取時校正到合法選項）
 │   └── Pause            暫停結束時間（1 小時／到明天）
 └── Farpoint/            App 殼層
     ├── AppDelegate      組裝各元件、App 生命週期
-    ├── StatusItemController  圖示、點擊、選單
+    ├── StatusItemController  圖示、點擊（選單內容由 AppDelegate 組成）
     ├── IconRenderer     以程式碼繪製各狀態圖示與動畫影格
     ├── ActivityMonitor  閒置秒數、鎖定／睡眠事件 → 送進 ReminderEngine
     ├── LoginItem        登入時自動啟動（SMAppService）
@@ -32,8 +32,10 @@ Sources/
     ├── KnowledgeView    「認識 20-20-20 法則」視窗內容（SwiftUI）
     ├── GuideView        使用說明視窗內容（SwiftUI）；第一次開啟時自動顯示
     ├── InfoWindowController  上面兩個唯讀視窗共用的視窗管理
+    ├── InfoViews        上面兩個視窗共用的段落與條列元件
     ├── Strings          所有介面文字，經由 `L("key")` 取得在地化字串
-    └── DebugTools       Debug 版專用的自我檢查參數
+    ├── DebugTools       Debug 版專用的自我檢查參數
+    └── IconPreview      Debug 版專用：輸出所有樣式 × 狀態的對照圖
 Support/Localization/
 ├── en.lproj/Localizable.strings
 └── zh-Hant.lproj/Localizable.strings
@@ -98,7 +100,7 @@ enum ReminderEvent {
 ## 5. 計時與耗電
 
 - 計時用 1 秒 `Timer`，設定 `tolerance`，讓系統合併喚醒。
-- 動畫只在需要時（眨眼中、看遠中）以較高頻率換影格，其餘時間不重繪。
+- 動畫只在需要時（時間到的眨眼、看遠中、計時中每次自然眨眼的前後約 2 秒）以每秒 12 格換影格，其餘時間不重繪。
 - 睡眠期間不計時；喚醒後以實際時間差修正，不依賴 timer 累加。
 
 ## 6. 資安設計
@@ -132,8 +134,8 @@ enum ReminderEvent {
 | 跳到「時間到」／只剩 10 秒 | 送出 `debugSetRemaining`，不必真的等 20 分鐘 |
 | 立刻再提醒 | 送出 `debugNudge`，馬上再眨一次眼 |
 | 時間加速 | 工作間隔 20 秒、再提醒 10 秒、眨眼 5 秒（閒置門檻不變） |
-| 計時中眨眼加速 | 計時中的自然眨眼改成約每 3 秒一次（平常約 45 秒），方便觀察眨眼的樣子 |
-| 圖示風格／預覽圖示狀態 | 即時切換，比較 T4 的候選圖示 |
+| 計時中眨眼加速 | 計時中的自然眨眼改成約每 3 秒一次（平常依設定約 15 或 45 秒），方便觀察眨眼的樣子 |
+| 預覽圖示狀態 | 不必等，直接切換成計時中、眨眼中、等待中、看遠中、暫停中的樣子（圖示樣式在一般選單的「圖示樣式」切換） |
 | 重新倒數紀錄 | 最近 30 次「自動歸零」的時間與原因：閒置多久、計時中斷多久（睡眠或計時被延遲）、鎖定／睡眠／螢幕關閉，以及當時已累積多少。看遠結束、恢復暫停不算。也寫進系統紀錄，App 重開後仍查得到：`log show --predicate 'subsystem == "io.github.kimjcode.farpoint"' --info --last 1d` |
 
 Debug 版另有幾個不需點選的參數（輸出檔存在 App 沙盒的暫存資料夾）：
@@ -152,4 +154,4 @@ Debug 版另有幾個不需點選的參數（輸出檔存在 App 沙盒的暫存
 build/debug/Farpoint.app/Contents/MacOS/Farpoint --dump-strings -AppleLanguages '(zh-Hant)'
 ```
 
-所有 debug 程式碼都包在 `#if DEBUG` 內，**正式版完全不含**；建置時以 `strings` 檢查可確認。
+所有 debug 程式碼都包在 `#if DEBUG` 內，**正式版完全不含**；可對正式版執行 `strings build/Farpoint.app/Contents/MacOS/Farpoint | grep Debug` 確認。
