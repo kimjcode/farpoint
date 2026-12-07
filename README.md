@@ -57,7 +57,7 @@ Everything happens in one small eye icon in your menu bar.
 - Optionally opens at login.
 - In English and Traditional Chinese, following your system language.
 
-> Status: early development. The reminder cycle and settings work; the icon design is still being chosen.
+> Status: feature-complete for v0.1, in final testing before the first release.
 > See [docs/SPEC.md](docs/SPEC.md) for the full specification (in Traditional Chinese).
 
 ## Privacy and security
