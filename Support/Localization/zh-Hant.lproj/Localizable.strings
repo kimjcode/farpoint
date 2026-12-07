@@ -24,6 +24,11 @@
 "style.twoEyes" = "雙眼";
 "style.eyebrow" = "圓眼＋眉毛";
 "style.catFace" = "小貓臉";
+"style.catWhiskers" = "小貓・鬍鬚";
+"style.catEarsFilled" = "小貓・實心耳";
+"style.catChubby" = "胖貓";
+"style.catBlack" = "黑貓";
+"style.catSlit" = "小貓・直瞳";
 "style.catEye" = "貓眼直瞳";
 "style.mochi" = "麻糬";
 "style.owl" = "貓頭鷹";

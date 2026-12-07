@@ -4,7 +4,10 @@ import FarpointCore
 /// Looks for the menu bar eye, in menu order: eyes, then faces, then animals.
 enum IconStyle: String, CaseIterable, Sendable {
     case lashes, twoEyes, eyebrow, catEye
-    case catFace, mochi
+    case catFace
+    // Cat face candidates (temporary, while one is chosen).
+    case catWhiskers, catEarsFilled, catChubby, catBlack, catSlit
+    case mochi
     case owl, frog, puppy, puppyProfile, snail, eagle, pig
 
     /// Shown before the preview in the menu: 1, 2, 3… in menu order.
@@ -16,6 +19,11 @@ enum IconStyle: String, CaseIterable, Sendable {
         case .twoEyes: L("style.twoEyes")
         case .eyebrow: L("style.eyebrow")
         case .catFace: L("style.catFace")
+        case .catWhiskers: L("style.catWhiskers")
+        case .catEarsFilled: L("style.catEarsFilled")
+        case .catChubby: L("style.catChubby")
+        case .catBlack: L("style.catBlack")
+        case .catSlit: L("style.catSlit")
         case .catEye: L("style.catEye")
         case .mochi: L("style.mochi")
         case .owl: L("style.owl")
@@ -191,6 +199,11 @@ private func draw(_ style: IconStyle, _ p: Pose) {
     case .twoEyes: drawTwoEyes(p)
     case .eyebrow: drawEyebrow(p)
     case .catFace: drawCatFace(p)
+    case .catWhiskers: drawCatWhiskers(p, filledEars: false)
+    case .catEarsFilled: drawCatWhiskers(p, filledEars: true)
+    case .catChubby: drawCatChubby(p)
+    case .catBlack: drawCatBlack(p)
+    case .catSlit: drawCatSlit(p)
     case .catEye: drawCatEye(p)
     case .mochi: drawMochi(p)
     case .owl: drawOwl(p)
@@ -202,7 +215,7 @@ private func draw(_ style: IconStyle, _ p: Pose) {
     case .pig: drawPig(p)
     }
     // Faces and animals place their own "z" where it fits.
-    let ownZ: Set<IconStyle> = [.catFace, .mochi, .owl, .frog, .puppy, .snail, .eagle, .pig, .puppyProfile]
+    let ownZ: Set<IconStyle> = [.catFace, .catWhiskers, .catEarsFilled, .catChubby, .catBlack, .catSlit, .mochi, .owl, .frog, .puppy, .snail, .eagle, .pig, .puppyProfile]
     if p.paused, !ownZ.contains(style) { z(13.3, 13.2) }
     if p.starSize > 0.05 {
         let spot = starSpot(style)
@@ -214,7 +227,7 @@ private func draw(_ style: IconStyle, _ p: Pose) {
 /// and its full radius: a top corner, unless ears, eyes or brows are there.
 private func starSpot(_ style: IconStyle) -> (x: CGFloat, y: CGFloat, r: CGFloat) {
     switch style {
-    case .catFace, .pig: (10.6, 16.7, 1.4)  // between the ears
+    case .catFace, .catWhiskers, .catEarsFilled, .catBlack, .catSlit, .pig: (10.6, 16.7, 1.4)  // between the ears
     case .snail: (9.8, 16.4, 1.4)     // between the eye stalks
     case .owl: (13.0, 16.4, 1.7)      // above the eye, clear of the brow tip
     case .frog: (16.5, 16.6, 1.5)
@@ -325,6 +338,136 @@ private func drawMochi(_ p: Pose) {
 }
 
 // MARK: Animals
+
+/// The cat head of style 5: pointed ears, round cheeks.
+private func catHead() -> NSBezierPath {
+    let h = NSBezierPath()
+    h.move(to: NSPoint(x: 2.8, y: 10.5))
+    h.line(to: NSPoint(x: 3.4, y: 16.4))
+    h.line(to: NSPoint(x: 7.0, y: 13.6))
+    h.curve(to: NSPoint(x: 11.0, y: 13.6), controlPoint1: NSPoint(x: 8.2, y: 14.1), controlPoint2: NSPoint(x: 9.8, y: 14.1))
+    h.line(to: NSPoint(x: 14.6, y: 16.4))
+    h.line(to: NSPoint(x: 15.2, y: 10.5))
+    h.curve(to: NSPoint(x: 9, y: 2.2), controlPoint1: NSPoint(x: 16.0, y: 5.6), controlPoint2: NSPoint(x: 13.2, y: 2.2))
+    h.curve(to: NSPoint(x: 2.8, y: 10.5), controlPoint1: NSPoint(x: 4.8, y: 2.2), controlPoint2: NSPoint(x: 2.0, y: 5.6))
+    h.close()
+    return h
+}
+
+/// A small nose and a "ω" mouth under it.
+private func catMouth(y: CGFloat) {
+    let nose = poly([(8.2, y + 1.0), (9.8, y + 1.0), (9, y + 0.1)])
+    nose.close()
+    nose.fill()
+    lid(8.3, y - 0.2, 0.75, 0.7, 1.0)
+    lid(9.7, y - 0.2, 0.75, 0.7, 1.0)
+}
+
+/// Strokes `path` as transparent: lines inside a filled shape.
+private func clearStroke(_ path: NSBezierPath, _ width: CGFloat) {
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current?.compositingOperation = .clear
+    stroke(path, width)
+    NSGraphicsContext.restoreGraphicsState()
+}
+
+private func drawCatWhiskers(_ p: Pose, filledEars: Bool) {
+    let h = NSBezierPath()
+    h.move(to: NSPoint(x: 3.6, y: 10.0))
+    h.line(to: NSPoint(x: 4.2, y: 16.0))
+    h.line(to: NSPoint(x: 7.4, y: 13.4))
+    h.curve(to: NSPoint(x: 10.6, y: 13.4), controlPoint1: NSPoint(x: 8.4, y: 13.9), controlPoint2: NSPoint(x: 9.6, y: 13.9))
+    h.line(to: NSPoint(x: 13.8, y: 16.0))
+    h.line(to: NSPoint(x: 14.4, y: 10.0))
+    h.curve(to: NSPoint(x: 9, y: 2.6), controlPoint1: NSPoint(x: 15.0, y: 5.4), controlPoint2: NSPoint(x: 12.6, y: 2.6))
+    h.curve(to: NSPoint(x: 3.6, y: 10.0), controlPoint1: NSPoint(x: 5.4, y: 2.6), controlPoint2: NSPoint(x: 3.0, y: 5.4))
+    h.close()
+    stroke(h, 1.2)
+    if filledEars {
+        for ear in [[(3.8, 12.0), (4.2, 16.0), (7.4, 13.4)], [(14.2, 12.0), (13.8, 16.0), (10.6, 13.4)]] as [[(CGFloat, CGFloat)]] {
+            let e = poly(ear)
+            e.close()
+            e.fill()
+        }
+    }
+    dotEyes(p, xs: [6.6, 11.4], y: 8.8, rx: 1.2, ry: 1.4, lidHalfWidth: 1.4)
+    catMouth(y: 6.0)
+    for side in [-1, 1] as [CGFloat] {
+        line(9 + side * 4.6, 6.4, 9 + side * 8.2, 7.2, 0.9)
+        line(9 + side * 4.6, 5.4, 9 + side * 8.2, 4.8, 0.9)
+    }
+    if p.paused { z(7.7, 14.4, 2.6) }
+}
+
+private func drawCatChubby(_ p: Pose) {
+    let body = CGPath(roundedRect: CGRect(x: 1.8, y: 2.4, width: 14.4, height: 10.2),
+                      cornerWidth: 5.0, cornerHeight: 5.0, transform: nil)
+    let ears = CGMutablePath()
+    ears.addLines(between: [CGPoint(x: 3.0, y: 10.0), CGPoint(x: 3.8, y: 15.0), CGPoint(x: 7.4, y: 12.4)])
+    ears.closeSubpath()
+    ears.addLines(between: [CGPoint(x: 15.0, y: 10.0), CGPoint(x: 14.2, y: 15.0), CGPoint(x: 10.6, y: 12.4)])
+    ears.closeSubpath()
+    stroke(NSBezierPath(cgPath: body.union(ears)), 1.2)
+    dotEyes(p, xs: [5.8, 12.2], y: 8.0, rx: 1.15, ry: 1.3, lidHalfWidth: 1.3)
+    catMouth(y: 6.0)
+    for side in [-1, 1] as [CGFloat] {
+        line(9 + side * 3.4, 5.6, 9 + side * 5.6, 6.0, 0.8)
+        line(9 + side * 3.4, 4.8, 9 + side * 5.6, 4.4, 0.8)
+    }
+    if p.paused { z(7.7, 13.4, 2.6) }
+}
+
+private func drawCatBlack(_ p: Pose) {
+    catHead().fill()
+    for x in [6.2, 11.8] as [CGFloat] {
+        if p.closed { clearStroke(lidPath(x, 8.8, 1.5, 0.9), 1.0); continue }
+        squashed(x, 8.6, p.open) {
+            let eye = oval(x, 8.6, 1.8, 1.9)
+            clear(eye)
+            NSGraphicsContext.saveGraphicsState()
+            eye.addClip()
+            oval(x + p.gx * 0.4, 8.6 + p.gy * 0.35, 0.45, 1.5).fill()
+            NSGraphicsContext.restoreGraphicsState()
+        }
+    }
+    let nose = poly([(8.3, 6.2), (9.7, 6.2), (9, 5.4)])
+    nose.close()
+    clear(nose)
+    if p.paused { z(7.7, 14.6, 2.6) }
+}
+
+private func drawCatSlit(_ p: Pose) {
+    stroke(catHead(), 1.2)
+    for x in [6.1, 11.9] as [CGFloat] {
+        if p.closed { lid(x, 8.7, 1.8, 1.0, 1.1); continue }
+        squashed(x, 8.6, p.open) {
+            let eye = NSBezierPath()
+            eye.move(to: NSPoint(x: x - 2.0, y: 8.6))
+            eye.curve(to: NSPoint(x: x + 2.0, y: 8.6), controlPoint1: NSPoint(x: x - 1.0, y: 10.6), controlPoint2: NSPoint(x: x + 1.0, y: 10.6))
+            eye.curve(to: NSPoint(x: x - 2.0, y: 8.6), controlPoint1: NSPoint(x: x + 1.0, y: 6.6), controlPoint2: NSPoint(x: x - 1.0, y: 6.6))
+            eye.close()
+            stroke(eye, 1.0)
+            NSGraphicsContext.saveGraphicsState()
+            eye.addClip()
+            oval(x + p.gx * 0.4, 8.6 + p.gy * 0.4, 0.45, 1.4).fill()
+            NSGraphicsContext.restoreGraphicsState()
+        }
+    }
+    let nose = poly([(8.4, 5.9), (9.6, 5.9), (9, 5.1)])
+    nose.close()
+    nose.fill()
+    if p.paused { z(7.7, 14.6, 2.6) }
+}
+
+/// The downward curve `lid` draws, as a path.
+private func lidPath(_ cx: CGFloat, _ cy: CGFloat, _ halfWidth: CGFloat, _ depth: CGFloat) -> NSBezierPath {
+    let path = NSBezierPath()
+    path.move(to: NSPoint(x: cx - halfWidth, y: cy))
+    path.curve(to: NSPoint(x: cx + halfWidth, y: cy),
+               controlPoint1: NSPoint(x: cx - halfWidth * 0.45, y: cy - depth),
+               controlPoint2: NSPoint(x: cx + halfWidth * 0.45, y: cy - depth))
+    return path
+}
 
 private func drawOwl(_ p: Pose) {
     for x in [5.2, 12.8] as [CGFloat] {
