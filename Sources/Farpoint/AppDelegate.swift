@@ -71,6 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// From the settings window: save, then apply right away.
     private func applySettings(_ settings: Settings) {
         store.save(settings)
+        engine.settings.naturalBlink = settings.naturalBlink  // drawing only: applies even in fast time
         #if DEBUG
         if fastTime { return }  // fast time keeps its own intervals until turned off
         #endif
@@ -97,7 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #if DEBUG
         if let previewIcon { icon = previewIcon }
         #endif
-        var blinkEvery = IconPose.naturalBlinkEvery
+        var blinkEvery = engine.settings.naturalBlink.interval
         #if DEBUG
         if fastBlink { blinkEvery = 3 }
         #endif

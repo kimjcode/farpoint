@@ -41,6 +41,14 @@ enum Strings {
     static var remindInterval: String { L("settings.remindInterval") }
     static var idleThreshold: String { L("settings.idleThreshold") }
     static var off: String { L("settings.off") }
+    static var naturalBlink: String { L("settings.naturalBlink") }
+    static func naturalBlink(_ option: NaturalBlink) -> String {
+        switch option {
+        case .off: off
+        case .occasional: L("settings.naturalBlink.occasional")
+        case .often: L("settings.naturalBlink.often")
+        }
+    }
     static var launchAtLogin: String { L("settings.launchAtLogin") }
     static var loginNeedsApproval: String { L("settings.login.needsApproval") }
     static var loginFailed: String { L("settings.login.failed") }

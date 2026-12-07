@@ -62,6 +62,9 @@ struct SettingsView: View {
                 }
             }
             Section(Strings.sectionGeneral) {
+                Picker(Strings.naturalBlink, selection: binding(\.naturalBlink)) {
+                    ForEach(NaturalBlink.allCases.reversed(), id: \.self) { Text(Strings.naturalBlink($0)).tag($0) }
+                }
                 Toggle(Strings.launchAtLogin, isOn: Binding(
                     get: { model.launchAtLogin },
                     set: { model.setLaunchAtLogin($0) }

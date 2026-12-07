@@ -45,15 +45,14 @@ struct IconPose: Hashable, Sendable {
     /// Resting, held still: looking up to the right at the star.
     static let restingStill = IconPose(mood: .resting, gazeX: 2.8, gazeY: 1.9, starSize: 1)
 
-    /// Average seconds between natural blinks while counting (debug can shorten it).
-    static let naturalBlinkEvery: TimeInterval = 45
-
     /// Maps the engine's icon to a pose at time `t` (seconds, any epoch).
+    /// `blinkEvery`: average seconds between natural blinks while counting; nil for none.
     static func make(for icon: Presentation.Icon, at t: TimeInterval, reduceMotion: Bool,
-                     blinkEvery: TimeInterval = naturalBlinkEvery) -> IconPose {
+                     blinkEvery: TimeInterval?) -> IconPose {
         switch icon {
         case .watching:
-            return IconPose(mood: .watching, openness: reduceMotion ? 1 : naturalBlinkOpenness(at: t, every: blinkEvery))
+            guard !reduceMotion, let blinkEvery else { return IconPose(mood: .watching) }
+            return IconPose(mood: .watching, openness: naturalBlinkOpenness(at: t, every: blinkEvery))
         case .blinking:
             // Reduce Motion: a still, half-closed eye instead of blinking.
             return IconPose(mood: .due, openness: reduceMotion ? 0.5 : blinkOpenness(at: t))
@@ -70,29 +69,33 @@ struct IconPose: Hashable, Sendable {
     }
 
     static func isAnimated(_ icon: Presentation.Icon, at t: TimeInterval, reduceMotion: Bool,
-                           blinkEvery: TimeInterval = naturalBlinkEvery) -> Bool {
+                           blinkEvery: TimeInterval?) -> Bool {
         guard !reduceMotion else { return false }
         switch icon {
         case .blinking, .resting:
             return true
         case .watching:
+            guard let blinkEvery else { return false }
             // Blinks seconds apart (debug): keep redrawing.
             if blinkEvery < 10 { return true }
             // Only around a natural blink. The 1 s tick checks this, so start
             // a little early; the blink itself is too short to wait for a tick.
-            let p = t - naturalBlinkStart(at: t, every: blinkEvery)
-            return p > -1.5 && p < naturalBlinkLength + 0.2
+            // Look at the next slot too: its blink may come right after it starts.
+            return [t, t + 1.5].contains { slotTime in
+                let p = t - naturalBlinkStart(at: slotTime, every: blinkEvery)
+                return p > -1.5 && p < naturalBlinkLength + 0.2
+            }
         case .waiting, .paused:
             return false
         }
     }
 
-    /// While counting, a quick natural blink every 30–60 s at uneven times, like a
-    /// real eye. Short and plain, unlike the slow amber blink of a due break.
+    /// While counting, a quick natural blink at uneven times, like a real eye (by
+    /// default about every 15 s). Short and plain, unlike the slow amber blink of a due break.
     private static let naturalBlinkLength: TimeInterval = 0.35
 
-    /// When the blink in t's slot starts. With 45 s slots: 2–17 s into the slot,
-    /// so blinks are 30–60 s apart. The same t always gives the same answer.
+    /// When the blink in t's slot starts: 4–38 % into the slot, so blinks are
+    /// about 2/3 to 4/3 of a slot apart. The same t always gives the same answer.
     private static func naturalBlinkStart(at t: TimeInterval, every: TimeInterval) -> TimeInterval {
         let slot = (t / every).rounded(.down)
         let noise = abs((sin(slot * 12.9898) * 43758.5453).truncatingRemainder(dividingBy: 1))

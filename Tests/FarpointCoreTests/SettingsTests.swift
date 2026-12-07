@@ -7,7 +7,14 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(s.workInterval, 20 * 60)
         XCTAssertEqual(s.remindInterval, 10 * 60)
         XCTAssertEqual(s.idleThreshold, 5 * 60)
+        XCTAssertEqual(s.naturalBlink, .often)
         XCTAssertEqual(s.normalized(), s)
+    }
+
+    func testNaturalBlinkIntervals() {
+        XCTAssertNil(NaturalBlink.off.interval)
+        XCTAssertEqual(NaturalBlink.occasional.interval, 45)
+        XCTAssertEqual(NaturalBlink.often.interval, 15)
     }
 
     func testOutOfRangeValuesAreClamped() {

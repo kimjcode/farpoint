@@ -1,6 +1,20 @@
 import Foundation
 
-/// User-adjustable timing settings (SPEC §6). Every value is kept inside its
+/// How often the eye blinks on its own while counting (SPEC §4).
+public enum NaturalBlink: String, CaseIterable, Equatable, Sendable {
+    case off, occasional, often
+
+    /// Average seconds between blinks; nil when off.
+    public var interval: TimeInterval? {
+        switch self {
+        case .off: nil
+        case .occasional: 45
+        case .often: 15
+        }
+    }
+}
+
+/// User-adjustable settings (SPEC §6). Every value is kept inside its
 /// allowed range: use `normalized()` before trusting values from storage.
 public struct Settings: Equatable, Sendable {
     /// Screen time before a break is due.
@@ -9,15 +23,19 @@ public struct Settings: Equatable, Sendable {
     public var remindInterval: TimeInterval?
     /// Idle time that counts as having rested.
     public var idleThreshold: TimeInterval
+    /// The eye's own blinking while counting. Drawing only; the engine ignores it.
+    public var naturalBlink: NaturalBlink
 
     public init(
         workInterval: TimeInterval = 20 * 60,
         remindInterval: TimeInterval? = 10 * 60,
-        idleThreshold: TimeInterval = 5 * 60
+        idleThreshold: TimeInterval = 5 * 60,
+        naturalBlink: NaturalBlink = .often
     ) {
         self.workInterval = workInterval
         self.remindInterval = remindInterval
         self.idleThreshold = idleThreshold
+        self.naturalBlink = naturalBlink
     }
 
     public static let `default` = Settings()
@@ -34,7 +52,8 @@ public struct Settings: Equatable, Sendable {
         Settings(
             workInterval: Self.nearest(workInterval, in: Self.workIntervalOptions),
             remindInterval: remindInterval.map { Self.nearest($0, in: Self.remindIntervalOptions) },
-            idleThreshold: Self.nearest(idleThreshold, in: Self.idleThresholdOptions)
+            idleThreshold: Self.nearest(idleThreshold, in: Self.idleThresholdOptions),
+            naturalBlink: naturalBlink
         )
     }
 

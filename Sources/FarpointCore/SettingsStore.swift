@@ -13,6 +13,7 @@ public struct SettingsStore {
         static let workMinutes = "workIntervalMinutes"
         static let remindMinutes = "remindIntervalMinutes"  // 0 = off
         static let idleMinutes = "idleThresholdMinutes"
+        static let naturalBlink = "naturalBlink"
         static let iconStyle = "iconStyle"
         static let hasShownGuide = "hasShownGuide"
     }
@@ -27,7 +28,8 @@ public struct SettingsStore {
         return Settings(
             workInterval: minutes(Key.workMinutes).map { $0 * 60 } ?? d.workInterval,
             remindInterval: remind,
-            idleThreshold: minutes(Key.idleMinutes).map { $0 * 60 } ?? d.idleThreshold
+            idleThreshold: minutes(Key.idleMinutes).map { $0 * 60 } ?? d.idleThreshold,
+            naturalBlink: defaults.string(forKey: Key.naturalBlink).flatMap(NaturalBlink.init) ?? d.naturalBlink
         ).normalized()
     }
 
@@ -36,6 +38,7 @@ public struct SettingsStore {
         defaults.set(Int(s.workInterval / 60), forKey: Key.workMinutes)
         defaults.set(Int((s.remindInterval ?? 0) / 60), forKey: Key.remindMinutes)
         defaults.set(Int(s.idleThreshold / 60), forKey: Key.idleMinutes)
+        defaults.set(s.naturalBlink.rawValue, forKey: Key.naturalBlink)
     }
 
     /// The chosen menu bar icon style, as its raw identifier.
