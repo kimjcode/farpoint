@@ -24,6 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     #if DEBUG
     private var previewIcon: Presentation.Icon?
     private var fastTime = false
+    private var fastBlink = false
     /// Why the count went back to zero on its own, newest last.
     private var resetLog: [(at: Date, text: String)] = []
     #endif
@@ -96,10 +97,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #if DEBUG
         if let previewIcon { icon = previewIcon }
         #endif
-        let pose = IconPose.make(for: icon, at: now.timeIntervalSinceReferenceDate, reduceMotion: reduceMotion)
+        var blinkEvery = IconPose.naturalBlinkEvery
+        #if DEBUG
+        if fastBlink { blinkEvery = 3 }
+        #endif
+        let t = now.timeIntervalSinceReferenceDate
+        let pose = IconPose.make(for: icon, at: t, reduceMotion: reduceMotion, blinkEvery: blinkEvery)
         statusItem.update(image: renderer.image(for: pose), label: Strings.status(presentation.status))
         statusItem.clickStartsRest = presentation.clickStartsRest
-        setAnimating(IconPose.isAnimated(icon, at: now.timeIntervalSinceReferenceDate, reduceMotion: reduceMotion))
+        setAnimating(IconPose.isAnimated(icon, at: t, reduceMotion: reduceMotion, blinkEvery: blinkEvery))
     }
 
     /// Redraws ~12 times a second only while the eye is moving.
@@ -235,6 +241,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let fast = item("時間加速（20 分 → 20 秒、再提醒 10 秒）") { $0.toggleFastTime() }
         fast.state = fastTime ? .on : .off
         menu.addItem(fast)
+
+        let blink = item("計時中眨眼加速（約每 3 秒）") { $0.fastBlink.toggle(); $0.refresh() }
+        blink.state = fastBlink ? .on : .off
+        menu.addItem(blink)
         menu.addItem(.separator())
 
         let preview = NSMenuItem(title: "預覽圖示狀態", action: nil, keyEquivalent: "")
