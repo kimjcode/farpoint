@@ -49,7 +49,7 @@ struct IconPose: Hashable, Sendable {
     static func make(for icon: Presentation.Icon, at t: TimeInterval, reduceMotion: Bool) -> IconPose {
         switch icon {
         case .watching:
-            return IconPose(mood: .watching)
+            return IconPose(mood: .watching, openness: reduceMotion ? 1 : naturalBlinkOpenness(at: t))
         case .blinking:
             // Reduce Motion: a still, half-closed eye instead of blinking.
             return IconPose(mood: .due, openness: reduceMotion ? 0.5 : blinkOpenness(at: t))
@@ -65,8 +65,37 @@ struct IconPose: Hashable, Sendable {
         }
     }
 
-    static func isAnimated(_ icon: Presentation.Icon, reduceMotion: Bool) -> Bool {
-        !reduceMotion && (icon == .blinking || icon == .resting)
+    static func isAnimated(_ icon: Presentation.Icon, at t: TimeInterval, reduceMotion: Bool) -> Bool {
+        guard !reduceMotion else { return false }
+        switch icon {
+        case .blinking, .resting:
+            return true
+        case .watching:
+            // Only around a natural blink. The 1 s tick checks this, so start
+            // a little early; the blink itself is too short to wait for a tick.
+            let p = t - naturalBlinkStart(at: t)
+            return p > -1.5 && p < naturalBlinkLength + 0.2
+        case .waiting, .paused:
+            return false
+        }
+    }
+
+    /// While counting, a quick natural blink every 30–60 s at uneven times, like a
+    /// real eye. Short and plain, unlike the slow amber blink of a due break.
+    private static let naturalBlinkLength: TimeInterval = 0.35
+
+    /// When the blink in t's 45 s slot starts: 2–17 s into the slot, so blinks
+    /// are 30–60 s apart. The same t always gives the same answer.
+    private static func naturalBlinkStart(at t: TimeInterval) -> TimeInterval {
+        let slot = (t / 45).rounded(.down)
+        let noise = abs((sin(slot * 12.9898) * 43758.5453).truncatingRemainder(dividingBy: 1))
+        return slot * 45 + 2 + 15 * noise
+    }
+
+    private static func naturalBlinkOpenness(at t: TimeInterval) -> Double {
+        let p = t - naturalBlinkStart(at: t)
+        guard p >= 0, p < naturalBlinkLength else { return 1 }
+        return ((1 - sin(Double.pi * p / naturalBlinkLength)) * 10).rounded() / 10
     }
 
     /// One slow blink (0.6 s) every 4 s. Shape change only, never a flash.

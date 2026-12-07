@@ -99,7 +99,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let pose = IconPose.make(for: icon, at: now.timeIntervalSinceReferenceDate, reduceMotion: reduceMotion)
         statusItem.update(image: renderer.image(for: pose), label: Strings.status(presentation.status))
         statusItem.clickStartsRest = presentation.clickStartsRest
-        setAnimating(IconPose.isAnimated(icon, reduceMotion: reduceMotion))
+        setAnimating(IconPose.isAnimated(icon, at: now.timeIntervalSinceReferenceDate, reduceMotion: reduceMotion))
     }
 
     /// Redraws ~12 times a second only while the eye is moving.
