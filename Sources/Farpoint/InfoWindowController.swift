@@ -21,10 +21,21 @@ final class InfoWindowController {
             window.title = title
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
-            window.center()
+            window.centerOnScreen()
             self.window = window
         }
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
+        // A menu bar app may not get activated (macOS 14 asks the active app to
+        // yield), so put the window on top either way.
+        window?.orderFrontRegardless()
+    }
+}
+
+extension NSWindow {
+    /// Puts the window in the middle of the screen. `center()` places it a little above the middle.
+    func centerOnScreen() {
+        guard let area = (screen ?? NSScreen.main)?.visibleFrame else { return center() }
+        setFrameOrigin(NSPoint(x: (area.midX - frame.width / 2).rounded(), y: (area.midY - frame.height / 2).rounded()))
     }
 }

@@ -107,11 +107,14 @@ final class SettingsWindowController {
             window.title = Strings.settingsTitle
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
-            window.center()
+            window.centerOnScreen()
             self.window = window
         }
         model.refreshLoginState()
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
+        // A menu bar app may not get activated (macOS 14 asks the active app to
+        // yield), so put the window on top either way.
+        window?.orderFrontRegardless()
     }
 }
