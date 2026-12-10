@@ -42,8 +42,8 @@ pinned to full commit SHAs. The app is ad-hoc signed and not notarized (see the
 README's Install section).
 
 ```bash
-shasum -a 256 -c Farpoint-0.1.0.zip.sha256
-gh attestation verify Farpoint-0.1.0.zip --repo kimjcode/farpoint
+shasum -a 256 -c Farpoint-*.zip.sha256
+gh attestation verify Farpoint-*.zip --repo kimjcode/farpoint
 ```
 
 The attestation shows the zip was built by this repository's workflow from a

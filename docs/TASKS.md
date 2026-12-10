@@ -232,9 +232,9 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 - 補償措施：SHA-256 校驗碼＋建置來源證明，讓下載者能驗證檔案確實由本 repo 的 CI 建出。
 
 **驗收標準**
-- [ ] 推送測試 tag 後自動產生 Release，內含 zip 與校驗碼。
-- [ ] `gh attestation verify` 對下載檔驗證成功。
-- [ ] 下載的 App 實測可依 README 說明開啟。
+- [x] 推送測試 tag 後自動產生 Release，內含 zip 與校驗碼（2026-12-10，`v0.1.0-test.1`）。
+- [x] `gh attestation verify` 對下載檔驗證成功（SLSA provenance v1，來源為 `release.yml`、commit `b0ddd26`、GitHub 代管的 runner）。
+- [x] 下載的 App 實測可依 README 說明開啟（2026-12-10，`v0.1.0-test.1`：未打開 →「完成」→ 隱私權與安全性「強制打開」→ 再按「強制打開」，眼睛正常出現；README 已照實際畫面改寫）。
 
 ---
 
