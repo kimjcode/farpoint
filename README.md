@@ -38,6 +38,8 @@ If you want breaks that make you stop, Farpoint isn't for you:
 
 Everything happens in one small eye icon in your menu bar.
 
+![The eye on a light and a dark menu bar: counting, break due (orange), looking far (teal, with a star), paused](docs/images/menu-bar-states.png)
+
 | The eye… | Meaning |
 |---|---|
 | is open and blinks naturally | Counting your screen time. |

@@ -144,6 +144,7 @@ Debug 版另有幾個不需點選的參數（輸出檔存在 App 沙盒的暫存
 | 參數 | 作用 |
 |---|---|
 | `--export-icons` | 把所有風格 × 狀態輸出成一張對照圖 |
+| `--export-states` | 輸出 README 用的圖：預設眼睛四種狀態在淺色／深色選單列（`docs/images/menu-bar-states.png`） |
 | `--dump-strings` | 印出所有介面文字 |
 | `--export-settings` | 把設定視窗輸出成 PNG |
 | `--export-card` | 把「認識 20-20-20 法則」視窗輸出成 PNG |

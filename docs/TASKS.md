@@ -25,7 +25,7 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 | T7 | [#7](https://github.com/kimjcode/farpoint/issues/7) | 選單 | S | T5 | 未完成 |
 | T8 | [#8](https://github.com/kimjcode/farpoint/issues/8) | 設定視窗與登入啟動 | M | T7 | 未完成 |
 | T9 | [#9](https://github.com/kimjcode/farpoint/issues/9) | 在地化（English／繁體中文） | S | T8 | ✅ 完成 |
-| T10 | [#10](https://github.com/kimjcode/farpoint/issues/10) | 手動驗收與文件同步 | S | T1–T9 | 未完成 |
+| T10 | [#10](https://github.com/kimjcode/farpoint/issues/10) | 手動驗收與文件同步 | S | T1–T9 | ✅ 完成 |
 | T11 | [#11](https://github.com/kimjcode/farpoint/issues/11) | 發行流程 | M | T10 | 未完成 |
 | T12 | [#12](https://github.com/kimjcode/farpoint/issues/12) | 認識 20-20-20 法則視窗（SPEC §5.2） | S | T9 | ✅ 完成 |
 | T13 | [#13](https://github.com/kimjcode/farpoint/issues/13) | 使用說明視窗（SPEC §5.3） | S | T12 | 未完成 |
@@ -210,7 +210,7 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 - [x] `codesign --display --entitlements -` 只列出 `app-sandbox`（2026-12-07）。
 - [x] 「隱私權與安全性」中沒有 Farpoint 的任何權限紀錄。
 - [x] SPEC、ARCHITECTURE、SECURITY 與實作一致；README 的「Status」更新（2026-12-10）。
-- [ ] README 截圖：README 目前沒有截圖，待決定加一張或拿掉這項要求。
+- [x] README 截圖：「How it works」加上預設眼睛四種狀態在淺色／深色選單列的圖（`docs/images/menu-bar-states.png`，Debug 版 `--export-states` 由實際繪圖程式匯出；2026-12-10）。
 
 ---
 

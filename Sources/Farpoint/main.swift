@@ -20,6 +20,11 @@ if CommandLine.arguments.contains("--export-guide") {
     print(DebugTools.exportGuide())
     exit(0)
 }
+if CommandLine.arguments.contains("--export-states") {
+    // Debug only: the README picture of the default eye's four states.
+    print(IconPreview.exportStates())
+    exit(0)
+}
 if CommandLine.arguments.contains("--export-icons") {
     // Debug only: render every icon style and pose to a PNG contact sheet.
     let path = IconPreview.exportContactSheet()

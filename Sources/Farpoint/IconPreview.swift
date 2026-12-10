@@ -54,6 +54,46 @@ enum IconPreview {
         return url.path
     }
 
+    /// The README picture: the default eye's four states, in the order of the README
+    /// table, on a light and a dark menu bar strip. No text, so one image serves every language.
+    static func exportStates(scale: CGFloat = 4) -> String {
+        let states: [IconPose] = [
+            IconPose(mood: .watching),
+            IconPose(mood: .due, gazeX: -2.8),  // caught mid-glance
+            .restingStill,
+            IconPose(mood: .paused, openness: 0),
+        ]
+        let cell = 18 * scale, gap = 10 * scale, inset = 7 * scale, between = 4 * scale
+        let stripWidth = inset * 2 + CGFloat(states.count) * cell + CGFloat(states.count - 1) * gap
+        let stripHeight = cell + 2 * 3 * scale
+        let width = Int(stripWidth), height = Int(stripHeight * 2 + between)
+
+        let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
+                                   bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                   colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        let strips: [(NSColor, NSColor)] = [
+            (NSColor(white: 0.93, alpha: 1), .black),  // light menu bar, on top
+            (NSColor(white: 0.16, alpha: 1), .white),  // dark menu bar
+        ]
+        for (i, (bg, ink)) in strips.enumerated() {
+            let y = CGFloat(height) - CGFloat(i + 1) * stripHeight - CGFloat(i) * between
+            bg.setFill()
+            NSBezierPath(roundedRect: NSRect(x: 0, y: y, width: stripWidth, height: stripHeight),
+                         xRadius: 3 * scale, yRadius: 3 * scale).fill()
+            for (col, pose) in states.enumerated() {
+                let x = inset + CGFloat(col) * (cell + gap)
+                draw(IconRenderer.render(pose, style: .lashes), in: NSRect(x: x, y: y + 3 * scale, width: cell, height: cell), ink: ink)
+            }
+        }
+        NSGraphicsContext.restoreGraphicsState()
+
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("farpoint-states.png")
+        try? rep.representation(using: .png, properties: [:])?.write(to: url)
+        return url.path
+    }
+
     /// Template images take the menu bar's ink color, like macOS does.
     private static func draw(_ image: NSImage, in rect: NSRect, ink: NSColor) {
         guard image.isTemplate else {
