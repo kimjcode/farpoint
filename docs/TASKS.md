@@ -19,16 +19,16 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 | T1 | [#1](https://github.com/kimjcode/farpoint/issues/1) | 技術驗證：Sandbox 內的系統 API | S | — | ✅ 完成 |
 | T2 | [#2](https://github.com/kimjcode/farpoint/issues/2) | 專案結構：拆出 Core 與測試 | S | — | ✅ 完成 |
 | T3 | [#3](https://github.com/kimjcode/farpoint/issues/3) | 核心狀態機 ReminderEngine | M | T2 | ✅ 完成 |
-| T4 | [#4](https://github.com/kimjcode/farpoint/issues/4) | 圖示與動畫原型 | M | — | 未完成 |
-| T5 | [#5](https://github.com/kimjcode/farpoint/issues/5) | 選單列整合（NSStatusItem） | M | T3、T4 | 未完成 |
-| T6 | [#6](https://github.com/kimjcode/farpoint/issues/6) | 活動偵測接線 | S | T1、T3 | 未完成 |
-| T7 | [#7](https://github.com/kimjcode/farpoint/issues/7) | 選單 | S | T5 | 未完成 |
-| T8 | [#8](https://github.com/kimjcode/farpoint/issues/8) | 設定視窗與登入啟動 | M | T7 | 未完成 |
+| T4 | [#4](https://github.com/kimjcode/farpoint/issues/4) | 圖示與動畫原型 | M | — | ✅ 完成 |
+| T5 | [#5](https://github.com/kimjcode/farpoint/issues/5) | 選單列整合（NSStatusItem） | M | T3、T4 | ✅ 完成 |
+| T6 | [#6](https://github.com/kimjcode/farpoint/issues/6) | 活動偵測接線 | S | T1、T3 | ✅ 完成 |
+| T7 | [#7](https://github.com/kimjcode/farpoint/issues/7) | 選單 | S | T5 | ✅ 完成 |
+| T8 | [#8](https://github.com/kimjcode/farpoint/issues/8) | 設定視窗與登入啟動 | M | T7 | ✅ 完成 |
 | T9 | [#9](https://github.com/kimjcode/farpoint/issues/9) | 在地化（English／繁體中文） | S | T8 | ✅ 完成 |
 | T10 | [#10](https://github.com/kimjcode/farpoint/issues/10) | 手動驗收與文件同步 | S | T1–T9 | ✅ 完成 |
 | T11 | [#11](https://github.com/kimjcode/farpoint/issues/11) | 發行流程 | M | T10 | ✅ 完成（v0.1.0，2026-12-10） |
 | T12 | [#12](https://github.com/kimjcode/farpoint/issues/12) | 認識 20-20-20 法則視窗（SPEC §5.2） | S | T9 | ✅ 完成 |
-| T13 | [#13](https://github.com/kimjcode/farpoint/issues/13) | 使用說明視窗（SPEC §5.3） | S | T12 | 未完成 |
+| T13 | [#13](https://github.com/kimjcode/farpoint/issues/13) | 使用說明視窗（SPEC §5.3） | S | T12 | ✅ 完成 |
 
 ---
 
@@ -107,13 +107,13 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 - 選單「圖示樣式」讓使用者自選（每款附預覽圖），選擇存在 UserDefaults，重開 App 仍保留。也可選「隨機」：每次看遠結束換成另一款，約 1/30 的機會換成隱藏款（SPEC §4.2）。
 
 **驗收標準**
-- [ ] 四種狀態在淺色／深色選單列下都清楚可辨。
-- [ ] 不靠顏色也能分辨狀態（形狀不同）。
-- [ ] 動畫只改變形狀、不閃爍：時間到以 20 秒為一輪，慢慢眨一下（約 0.75 秒）後左右張望兩次。
-- [ ] 「減少動態效果」開啟時，有對應的靜態版本。
+- [x] 四種狀態在淺色／深色選單列下都清楚可辨。
+- [x] 不靠顏色也能分辨狀態（形狀不同）。
+- [x] 動畫只改變形狀、不閃爍：時間到以 20 秒為一輪，慢慢眨一下（約 0.75 秒）後左右張望兩次。
+- [x] 「減少動態效果」開啟時，有對應的靜態版本。
 - [x] 圖示樣式可由使用者在選單中切換並記住選擇。
 - [x] **產品負責人決定正式保留哪幾款與預設款**（2026-12-07：12 款＋2 款隱藏款，預設 1 號）。
-- [ ] 每款在「時間到」都有形狀上的差異，不只靠顏色（SPEC §7）。
+- [x] 每款在「時間到」都有形狀上的差異，不只靠顏色（SPEC §7）。
 
 ---
 
@@ -130,10 +130,10 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 - Debug mode（只在 `scripts/build-app.sh --debug` 建置中存在，以 `#if DEBUG` 排除於正式版）：選單多一個「🛠 Debug」區塊，可跳到「時間到」、只剩 10 秒、立刻再提醒、時間加速（20 分 → 20 秒、再提醒 10 秒）、計時中眨眼加速（約每 3 秒）、隨機一定出隱藏款、預覽各圖示狀態、查看重新倒數紀錄（自動歸零的時間與原因）。
 
 **驗收標準**
-- [ ] 縮短時間模式下，完整走過「計時 → 時間到 → 點擊 → 看遠 → 自動回到計時」。
-- [ ] 左右鍵行為符合 SPEC §5。
-- [ ] 閒置時（沒有動畫）CPU 使用率接近 0%（活動監視器觀察）。
-- [ ] VoiceOver 唸出的內容與狀態一致。
+- [x] 縮短時間模式下，完整走過「計時 → 時間到 → 點擊 → 看遠 → 自動回到計時」。
+- [x] 左右鍵行為符合 SPEC §5。
+- [x] 閒置時（沒有動畫）CPU 使用率接近 0%（活動監視器觀察）。
+- [x] VoiceOver 唸出的內容與狀態一致。
 
 ---
 
@@ -145,10 +145,10 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 - `ActivityMonitor`：每次 tick 提供閒置秒數；鎖定／睡眠／螢幕關閉 → `sessionInactive`；解鎖／喚醒 → `sessionActive`。
 
 **驗收標準**
-- [ ] 實機測試：離開達閒置門檻後回來，計時已歸零。
-- [ ] 實機測試：鎖定螢幕再解鎖，計時已歸零。
-- [ ] 實機測試：闔上筆電螢幕讓它睡眠再打開，計時已歸零且沒有誤觸發「時間到」。
-- [ ] 沒有新增任何 entitlement 或權限請求。
+- [x] 實機測試：離開達閒置門檻後回來，計時已歸零。
+- [x] 實機測試：鎖定螢幕再解鎖，計時已歸零。
+- [x] 實機測試：闔上筆電螢幕讓它睡眠再打開，計時已歸零且沒有誤觸發「時間到」。
+- [x] 沒有新增任何 entitlement 或權限請求。
 
 ---
 
@@ -161,9 +161,9 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 - 立即休息、暫停 ▸ 1 小時／到明天、恢復、圖示樣式 ▸、使用說明…、認識 20-20-20 法則…、設定…、結束 Farpoint。
 
 **驗收標準**
-- [ ] 每個項目都能正確觸發對應的狀態轉移。
-- [ ] 暫停中顯示「恢復」與恢復時間（HH:mm）。
-- [ ] 剩餘分鐘數每次打開選單都是最新的。
+- [x] 每個項目都能正確觸發對應的狀態轉移。
+- [x] 暫停中顯示「恢復」與恢復時間（HH:mm）。
+- [x] 剩餘分鐘數每次打開選單都是最新的。
 
 ---
 
@@ -179,7 +179,7 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 **驗收標準**
 - [x] 改設定後不需重開 App 即生效（設定視窗直接更新 `ReminderEngine.settings`；待 T10 實機操作確認）。
 - [x] 重開 App 後設定仍保留（`SettingsStore` 單元測試；啟動時讀取）。
-- [ ] 登入時自動啟動實測有效（登出再登入）。**需使用者在 `/Applications` 實測**；失敗時設定視窗會引導手動加入。
+- [x] 登入時自動啟動實測有效（登出再登入）：2026-12-10 於 `/Applications` 實測通過（ACCEPTANCE B-19）；失敗時設定視窗會引導手動加入。
 - [x] 設定值只出現在 App 的沙盒容器內（`~/Library/Containers/io.github.kimjcode.farpoint`）。
 
 ---
