@@ -22,7 +22,7 @@ middle of a call, a presentation or a train of thought. Farpoint does the opposi
   your microphone or camera to guess when you're in a meeting.
 - **It waits for you.** When time is up, the eye waits until you click it,
   whenever suits you. A notification is gone in seconds; Farpoint isn't. If you're
-  busy, it blinks again every 10 minutes, and it never gets louder.
+  busy, it keeps glancing around for you, and it never gets louder.
 - **The icon shows you what to do.** While counting, the eye blinks naturally,
   a hint to blink yourself: we blink far less while looking at a screen.
   During the break it looks into the distance, and so do you.
@@ -41,14 +41,14 @@ Everything happens in one small eye icon in your menu bar.
 | The eye… | Meaning |
 |---|---|
 | is open and blinks naturally | Counting your screen time. |
-| blinks slowly for about a minute, then waits in orange | 20 minutes are up. Click it. |
+| turns orange and glances left and right, with a slow blink now and then | 20 minutes are up. Click it. |
 | turns teal and looks into the distance, a small star following its gaze | Look at something 6 m away for 20 seconds. It returns to normal by itself. |
 | sleeps | Paused. |
 
 - Only real screen time counts. Step away for 5 minutes, lock the screen or
   let the Mac sleep, and the timer starts over.
-- Work interval, reminder interval, idle threshold and how often the eye
-  blinks while counting are all configurable.
+- Work interval, how a due break reminds you (keep glancing, or only every so
+  often), idle threshold and how often the eye blinks while counting are all configurable.
 - Pick the eye you like from the menu: every style is shown with a preview.
   Or choose Random, and the eye changes to another style after every break.
   Random also hides a couple of eyes you won't find in the menu.
@@ -57,7 +57,7 @@ Everything happens in one small eye icon in your menu bar.
 - Optionally opens at login.
 - In English and Traditional Chinese, following your system language.
 
-> Status: feature-complete for v0.1, in final testing before the first release.
+> Status: v0.1 has passed final testing; the first release is being prepared.
 > See [docs/SPEC.md](docs/SPEC.md) for the full specification (in Traditional Chinese).
 
 ## Privacy and security

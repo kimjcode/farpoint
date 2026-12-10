@@ -11,7 +11,7 @@ public struct SettingsStore {
 
     enum Key {
         static let workMinutes = "workIntervalMinutes"
-        static let remindMinutes = "remindIntervalMinutes"  // 0 = off
+        static let dueReminderMinutes = "dueReminderMinutes"  // -1 = keep going, 0 = once
         static let idleMinutes = "idleThresholdMinutes"
         static let naturalBlink = "naturalBlink"
         static let iconStyle = "iconStyle"
@@ -20,14 +20,15 @@ public struct SettingsStore {
 
     public func load() -> Settings {
         let d = Settings.default
-        let remind: TimeInterval? = switch minutes(Key.remindMinutes) {
-        case nil: d.remindInterval
-        case 0: nil
-        case let m?: m * 60
+        let due: DueReminder = switch minutes(Key.dueReminderMinutes) {
+        case nil: d.dueReminder
+        case -1: .continuous
+        case 0: .once
+        case let m?: .every(m * 60)
         }
         return Settings(
             workInterval: minutes(Key.workMinutes).map { $0 * 60 } ?? d.workInterval,
-            remindInterval: remind,
+            dueReminder: due,
             idleThreshold: minutes(Key.idleMinutes).map { $0 * 60 } ?? d.idleThreshold,
             naturalBlink: defaults.string(forKey: Key.naturalBlink).flatMap(NaturalBlink.init) ?? d.naturalBlink
         ).normalized()
@@ -36,7 +37,12 @@ public struct SettingsStore {
     public func save(_ settings: Settings) {
         let s = settings.normalized()
         defaults.set(Int(s.workInterval / 60), forKey: Key.workMinutes)
-        defaults.set(Int((s.remindInterval ?? 0) / 60), forKey: Key.remindMinutes)
+        let dueMinutes = switch s.dueReminder {
+        case .continuous: -1
+        case .once: 0
+        case let .every(interval): Int(interval / 60)
+        }
+        defaults.set(dueMinutes, forKey: Key.dueReminderMinutes)
         defaults.set(Int(s.idleThreshold / 60), forKey: Key.idleMinutes)
         defaults.set(s.naturalBlink.rawValue, forKey: Key.naturalBlink)
     }

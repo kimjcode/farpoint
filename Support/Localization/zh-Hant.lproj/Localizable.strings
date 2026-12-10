@@ -41,7 +41,10 @@
 "settings.section.reminders" = "提醒";
 "settings.section.general" = "一般";
 "settings.workInterval" = "使用多久後提醒";
-"settings.remindInterval" = "沒回應時再提醒間隔";
+"settings.dueReminder" = "時間到的提醒";
+"settings.dueReminder.continuous" = "一直張望到點擊";
+"settings.dueReminder.every" = "每 %d 分鐘";
+"settings.dueReminder.once" = "只提醒一次";
 "settings.idleThreshold" = "離開多久算休息";
 "settings.off" = "關閉";
 "settings.naturalBlink" = "計時中眨眼";
@@ -74,12 +77,12 @@
 "guide.intro" = "Farpoint 住在螢幕上方的選單列，那隻眼睛就是它。它會溫柔地提醒你落實 20-20-20 法則，不出聲、不跳通知。";
 "guide.states.title" = "眼睛的樣子";
 "guide.state.watching" = "計時中：記錄你使用電腦的時間。眼睛會不時自然眨眼，提醒你也眨眨眼。";
-"guide.state.due" = "時間到：眼睛慢慢眨眼，然後變成橘色等你。";
+"guide.state.due" = "時間到：眼睛變成橘色，左右張望找你，不時慢慢眨一下。";
 "guide.state.resting" = "看遠中：眼睛變成藍綠色，望向遠方 20 秒，你也一起看向 6 公尺外的地方。結束後自動重新計時。";
 "guide.state.paused" = "暫停中：不計時，也不提醒。";
 "guide.use.title" = "怎麼用";
 "guide.use.click" = "時間到時，點一下眼睛，就開始看遠 20 秒。";
-"guide.use.busy" = "在忙？不用理它。它會每隔一段時間（預設 10 分鐘）再眨一次眼，但不會越來越吵。";
+"guide.use.busy" = "在忙？不用理它。它會一直張望到你點它，但不會越來越吵；想安靜一點，可以在設定改成每隔一段時間才提醒。";
 "guide.use.away" = "離開電腦一陣子（預設 5 分鐘）、鎖定螢幕或讓 Mac 睡眠，都算休息過，會自動重新計時。";
 "guide.use.menu" = "其他時候點眼睛，或在眼睛上按右鍵，會打開選單：立即休息、暫停、更換圖示樣式、設定。";
 "guide.tip" = "看不到眼睛？選單列圖示太多時，macOS 可能會把部分圖示藏起來；全螢幕 App 也會遮住選單列。";

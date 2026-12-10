@@ -4,7 +4,7 @@ import Foundation
 public enum Phase: Equatable, Sendable {
     /// Counting real screen time.
     case working(activeSeconds: TimeInterval)
-    /// A break is due. `lastNudgeAt` is when the eye last started blinking.
+    /// A break is due. `lastNudgeAt` is when the eye last started moving.
     case due(since: Date, lastNudgeAt: Date)
     /// Looking into the distance until `endsAt`.
     case resting(endsAt: Date)
@@ -34,7 +34,7 @@ public enum ReminderEvent: Equatable, Sendable {
 public struct Timing: Equatable, Sendable {
     /// The "20 seconds" of 20-20-20.
     public var restDuration: TimeInterval
-    /// How long the eye blinks each time it nudges.
+    /// How long the eye moves each time it nudges (unless it keeps going).
     public var blinkDuration: TimeInterval
 
     public init(restDuration: TimeInterval = 20, blinkDuration: TimeInterval = 60) {
@@ -163,7 +163,8 @@ public struct ReminderEngine: Equatable, Sendable {
                                 clickStartsRest: false, canRestNow: true)
         case let .due(_, lastNudgeAt):
             let sinceNudge = now.timeIntervalSince(lastNudgeAt)
-            let blinking = sinceNudge >= 0 && sinceNudge < timing.blinkDuration
+            let blinking = settings.dueReminder == .continuous
+                || (sinceNudge >= 0 && sinceNudge < timing.blinkDuration)
             return Presentation(icon: blinking ? .blinking : .waiting, status: .due,
                                 clickStartsRest: true, canRestNow: true)
         case .resting:
@@ -221,7 +222,7 @@ public struct ReminderEngine: Equatable, Sendable {
         case let .due(since, lastNudgeAt):
             if rested {
                 phase = .working(activeSeconds: 0)
-            } else if let remind = settings.remindInterval,
+            } else if case let .every(remind) = settings.dueReminder,
                       now.timeIntervalSince(lastNudgeAt) >= remind {
                 phase = .due(since: since, lastNudgeAt: now)
             }

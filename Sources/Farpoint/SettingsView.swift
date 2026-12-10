@@ -51,11 +51,8 @@ struct SettingsView: View {
                 Picker(Strings.workInterval, selection: binding(\.workInterval)) {
                     ForEach(FarpointCore.Settings.workIntervalOptions, id: \.self) { Text(Strings.minutes(Int($0 / 60))).tag($0) }
                 }
-                Picker(Strings.remindInterval, selection: binding(\.remindInterval)) {
-                    ForEach(FarpointCore.Settings.remindIntervalOptions, id: \.self) {
-                        Text(Strings.minutes(Int($0 / 60))).tag(Optional($0))
-                    }
-                    Text(Strings.off).tag(TimeInterval?.none)
+                Picker(Strings.dueReminder, selection: binding(\.dueReminder)) {
+                    ForEach(DueReminder.options, id: \.self) { Text(Strings.dueReminder($0)).tag($0) }
                 }
                 Picker(Strings.idleThreshold, selection: binding(\.idleThreshold)) {
                     ForEach(FarpointCore.Settings.idleThresholdOptions, id: \.self) { Text(Strings.minutes(Int($0 / 60))).tag($0) }

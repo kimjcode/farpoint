@@ -122,8 +122,18 @@ final class ReminderEngineTests: XCTestCase {
 
     // MARK: Nudging
 
-    func testBlinksForOneMinuteThenWaits() {
+    func testKeepsGoingUntilClickedByDefault() {
         var h = Harness()
+        h.run(20 * 60)
+        XCTAssertEqual(h.icon, .blinking)
+        h.run(3 * 60 * 60)
+        XCTAssertEqual(h.icon, .blinking)
+        h.send(.iconClicked(now: h.now))
+        XCTAssertTrue(h.isResting)
+    }
+
+    func testBlinksForOneMinuteThenWaits() {
+        var h = Harness(settings: Settings(dueReminder: .every(10 * 60)))
         h.run(20 * 60)
         XCTAssertEqual(h.icon, .blinking)
         h.run(50)
@@ -133,7 +143,7 @@ final class ReminderEngineTests: XCTestCase {
     }
 
     func testNudgesAgainEveryRemindInterval() {
-        var h = Harness()
+        var h = Harness(settings: Settings(dueReminder: .every(10 * 60)))
         h.run(20 * 60)
         h.run(9 * 60 + 50)
         XCTAssertEqual(h.icon, .waiting)
@@ -146,7 +156,7 @@ final class ReminderEngineTests: XCTestCase {
     }
 
     func testRemindOffBlinksOnlyOnce() {
-        var h = Harness(settings: Settings(remindInterval: nil))
+        var h = Harness(settings: Settings(dueReminder: .once))
         h.run(20 * 60)
         XCTAssertEqual(h.icon, .blinking)
         h.run(60 * 60)
@@ -253,7 +263,7 @@ final class ReminderEngineTests: XCTestCase {
     }
 
     func testDebugNudgeBlinksAgain() {
-        var h = Harness()
+        var h = Harness(settings: Settings(dueReminder: .once))
         h.run(20 * 60)
         h.run(2 * 60)
         XCTAssertEqual(h.icon, .waiting)

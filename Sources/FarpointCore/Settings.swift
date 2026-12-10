@@ -14,13 +14,26 @@ public enum NaturalBlink: String, CaseIterable, Equatable, Sendable {
     }
 }
 
+/// What the eye does while a break is due and hasn't been clicked (SPEC §3).
+public enum DueReminder: Hashable, Sendable {
+    /// Keeps glancing around until clicked.
+    case continuous
+    /// Glances for a while, then again after each interval.
+    case every(TimeInterval)
+    /// Glances once when the break is due, then waits still.
+    case once
+
+    /// Keep going, every 5 / 10 / 15 minutes, or just once.
+    public static let options: [DueReminder] = [.continuous] + [5, 10, 15].map { .every($0 * 60) } + [.once]
+}
+
 /// User-adjustable settings (SPEC §6). Every value is kept inside its
 /// allowed range: use `normalized()` before trusting values from storage.
 public struct Settings: Equatable, Sendable {
     /// Screen time before a break is due.
     public var workInterval: TimeInterval
-    /// Time between repeated nudges while a break is due. `nil` means off.
-    public var remindInterval: TimeInterval?
+    /// How the eye keeps reminding while a break is due.
+    public var dueReminder: DueReminder
     /// Idle time that counts as having rested.
     public var idleThreshold: TimeInterval
     /// The eye's own blinking while counting. Drawing only; the engine ignores it.
@@ -28,12 +41,12 @@ public struct Settings: Equatable, Sendable {
 
     public init(
         workInterval: TimeInterval = 20 * 60,
-        remindInterval: TimeInterval? = 10 * 60,
+        dueReminder: DueReminder = .continuous,
         idleThreshold: TimeInterval = 5 * 60,
         naturalBlink: NaturalBlink = .often
     ) {
         self.workInterval = workInterval
-        self.remindInterval = remindInterval
+        self.dueReminder = dueReminder
         self.idleThreshold = idleThreshold
         self.naturalBlink = naturalBlink
     }
@@ -42,8 +55,6 @@ public struct Settings: Equatable, Sendable {
 
     /// 10–60 minutes in 5-minute steps.
     public static let workIntervalOptions: [TimeInterval] = stride(from: 10, through: 60, by: 5).map { $0 * 60 }
-    /// 5 / 10 / 15 minutes (or off).
-    public static let remindIntervalOptions: [TimeInterval] = [5, 10, 15].map { $0 * 60 }
     /// 2 / 5 / 10 minutes.
     public static let idleThresholdOptions: [TimeInterval] = [2, 5, 10].map { $0 * 60 }
 
@@ -51,7 +62,7 @@ public struct Settings: Equatable, Sendable {
     public func normalized() -> Settings {
         Settings(
             workInterval: Self.nearest(workInterval, in: Self.workIntervalOptions),
-            remindInterval: remindInterval.map { Self.nearest($0, in: Self.remindIntervalOptions) },
+            dueReminder: dueReminder.normalized(),
             idleThreshold: Self.nearest(idleThreshold, in: Self.idleThresholdOptions),
             naturalBlink: naturalBlink
         )
@@ -60,5 +71,15 @@ public struct Settings: Equatable, Sendable {
     private static func nearest(_ value: TimeInterval, in options: [TimeInterval]) -> TimeInterval {
         guard value.isFinite else { return options[0] }
         return options.min { abs($0 - value) < abs($1 - value) }!
+    }
+}
+
+extension DueReminder {
+    /// An interval snapped to the nearest of 5 / 10 / 15 minutes.
+    func normalized() -> DueReminder {
+        guard case let .every(interval) = self else { return self }
+        let minutes = Self.options.compactMap { if case let .every(m) = $0 { m } else { nil } }
+        guard interval.isFinite else { return .every(minutes[0]) }
+        return .every(minutes.min { abs($0 - interval) < abs($1 - interval) }!)
     }
 }

@@ -22,15 +22,17 @@ final class SettingsStoreTests: XCTestCase {
 
     func testRoundTrip() {
         let store = SettingsStore(defaults: defaults)
-        let custom = Settings(workInterval: 30 * 60, remindInterval: 5 * 60, idleThreshold: 10 * 60, naturalBlink: .off)
+        let custom = Settings(workInterval: 30 * 60, dueReminder: .every(5 * 60), idleThreshold: 10 * 60, naturalBlink: .off)
         store.save(custom)
         XCTAssertEqual(store.load(), custom)
     }
 
-    func testRemindOffRoundTrip() {
+    func testDueReminderRoundTrip() {
         let store = SettingsStore(defaults: defaults)
-        store.save(Settings(remindInterval: nil))
-        XCTAssertNil(store.load().remindInterval)
+        for due in DueReminder.options {
+            store.save(Settings(dueReminder: due))
+            XCTAssertEqual(store.load().dueReminder, due)
+        }
     }
 
     func testStoredInWholeMinutes() {
@@ -41,12 +43,12 @@ final class SettingsStoreTests: XCTestCase {
     func testTamperedValuesAreNormalized() {
         defaults.set(999, forKey: SettingsStore.Key.workMinutes)
         defaults.set(-3, forKey: SettingsStore.Key.idleMinutes)
-        defaults.set("garbage", forKey: SettingsStore.Key.remindMinutes)
+        defaults.set("garbage", forKey: SettingsStore.Key.dueReminderMinutes)
         defaults.set("sometimes", forKey: SettingsStore.Key.naturalBlink)
         let s = SettingsStore(defaults: defaults).load()
         XCTAssertEqual(s.workInterval, 60 * 60)
         XCTAssertEqual(s.idleThreshold, 2 * 60)
-        XCTAssertEqual(s.remindInterval, Settings.default.remindInterval)
+        XCTAssertEqual(s.dueReminder, Settings.default.dueReminder)
         XCTAssertEqual(s.naturalBlink, Settings.default.naturalBlink)
     }
 

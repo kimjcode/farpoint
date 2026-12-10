@@ -39,7 +39,14 @@ enum Strings {
     static var sectionReminders: String { L("settings.section.reminders") }
     static var sectionGeneral: String { L("settings.section.general") }
     static var workInterval: String { L("settings.workInterval") }
-    static var remindInterval: String { L("settings.remindInterval") }
+    static var dueReminder: String { L("settings.dueReminder") }
+    static func dueReminder(_ option: DueReminder) -> String {
+        switch option {
+        case .continuous: L("settings.dueReminder.continuous")
+        case let .every(interval): String(format: L("settings.dueReminder.every"), Int(interval / 60))
+        case .once: L("settings.dueReminder.once")
+        }
+    }
     static var idleThreshold: String { L("settings.idleThreshold") }
     static var off: String { L("settings.off") }
     static var naturalBlink: String { L("settings.naturalBlink") }

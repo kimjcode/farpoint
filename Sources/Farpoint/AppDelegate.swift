@@ -82,7 +82,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store.save(settings)
         engine.settings.naturalBlink = settings.naturalBlink  // drawing only: applies even in fast time
         #if DEBUG
-        if fastTime { return }  // fast time keeps its own intervals until turned off
+        if fastTime {  // fast time keeps its own intervals until turned off
+            engine.settings.dueReminder = Self.fast(settings.dueReminder)
+            refresh()
+            return
+        }
         #endif
         engine.settings = settings
         refresh()
@@ -307,9 +311,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(item("跳到「時間到」") { $0.send(.debugSetRemaining(now: Date(), seconds: 0)) })
         menu.addItem(item("只剩 10 秒") { $0.send(.debugSetRemaining(now: Date(), seconds: 10)) })
-        menu.addItem(item("立刻再提醒（再眨一次）") { $0.send(.debugNudge(now: Date())) })
+        menu.addItem(item("立刻再提醒（再張望一次）") { $0.send(.debugNudge(now: Date())) })
 
-        let fast = item("時間加速（20 分 → 20 秒、再提醒 10 秒）") { $0.toggleFastTime() }
+        let fast = item("時間加速（20 分 → 20 秒、再提醒 30 秒）") { $0.toggleFastTime() }
         fast.state = fastTime ? .on : .off
         menu.addItem(fast)
 
@@ -325,7 +329,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let preview = NSMenuItem(title: "預覽圖示狀態", action: nil, keyEquivalent: "")
         let previewMenu = NSMenu()
         let options: [(String, Presentation.Icon?)] = [
-            ("自動（跟隨狀態）", nil), ("計時中", .watching), ("眨眼中", .blinking),
+            ("自動（跟隨狀態）", nil), ("計時中", .watching), ("提醒中（張望）", .blinking),
             ("等待中", .waiting), ("看遠中", .resting), ("暫停中", .paused),
         ]
         for (title, icon) in options {
@@ -376,12 +380,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return s >= 60 ? "\(s / 60) 分 \(s % 60) 秒" : "\(s) 秒"
     }
 
+    /// In fast time, "every N minutes" becomes every 30 seconds.
+    private static func fast(_ due: DueReminder) -> DueReminder {
+        if case .every = due { .every(30) } else { due }
+    }
+
     private func toggleFastTime() {
         fastTime.toggle()
         let saved = store.load()
         engine.settings.workInterval = fastTime ? 20 : saved.workInterval
-        engine.settings.remindInterval = fastTime ? 10 : saved.remindInterval
-        engine.timing.blinkDuration = fastTime ? 5 : Timing().blinkDuration
+        engine.settings.dueReminder = fastTime ? Self.fast(saved.dueReminder) : saved.dueReminder
+        engine.timing.blinkDuration = fastTime ? 20 : Timing().blinkDuration  // one full glance cycle
         refresh()
     }
     #endif

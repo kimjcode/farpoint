@@ -41,7 +41,10 @@
 "settings.section.reminders" = "Reminders";
 "settings.section.general" = "General";
 "settings.workInterval" = "Remind me after";
-"settings.remindInterval" = "Remind again every";
+"settings.dueReminder" = "When a break is due";
+"settings.dueReminder.continuous" = "Keep glancing until clicked";
+"settings.dueReminder.every" = "Every %d min";
+"settings.dueReminder.once" = "Just once";
 "settings.idleThreshold" = "Count as a break after being away for";
 "settings.off" = "Off";
 "settings.naturalBlink" = "Blink while counting";
@@ -74,12 +77,12 @@
 "guide.intro" = "Farpoint lives in the menu bar at the top of your screen: it's the eye. It gently reminds you to follow the 20-20-20 rule, with no sounds and no notifications.";
 "guide.states.title" = "What the eye means";
 "guide.state.watching" = "Counting: keeping track of your screen time. The eye blinks naturally from time to time, a reminder to blink yourself.";
-"guide.state.due" = "Time's up: the eye blinks slowly, then waits in orange.";
+"guide.state.due" = "Time's up: the eye turns orange and glances around for you, with a slow blink now and then.";
 "guide.state.resting" = "Looking far: the eye turns teal and gazes into the distance for 20 seconds. Look at something 6 m away with it. Then the timer starts over by itself.";
 "guide.state.paused" = "Paused: no counting, no reminders.";
 "guide.use.title" = "How to use it";
 "guide.use.click" = "When time's up, click the eye to start your 20-second break.";
-"guide.use.busy" = "Busy? Just leave it. It blinks again every so often (10 minutes by default), and never gets louder.";
+"guide.use.busy" = "Busy? Just leave it. It keeps glancing around until you click it, and never gets louder. For something quieter, set it to remind you only every so often.";
 "guide.use.away" = "Stepping away for a while (5 minutes by default), locking the screen or letting your Mac sleep counts as a break, and the timer starts over.";
 "guide.use.menu" = "At other times, click the eye or right-click it to open the menu: rest now, pause, change the icon style, settings.";
 "guide.tip" = "Can't see the eye? macOS may hide some icons when the menu bar is full, and full-screen apps hide the menu bar.";

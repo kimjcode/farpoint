@@ -72,8 +72,9 @@ struct IconPose: Hashable, Sendable {
             guard !reduceMotion, let blinkEvery else { return IconPose(mood: .watching) }
             return IconPose(mood: .watching, openness: naturalBlinkOpenness(at: t, every: blinkEvery))
         case .blinking:
-            // Reduce Motion: a still, half-closed eye instead of blinking.
-            return IconPose(mood: .due, openness: reduceMotion ? 0.5 : blinkOpenness(at: t))
+            // Reduce Motion: a still, half-closed eye instead of moving.
+            if reduceMotion { return IconPose(mood: .due, openness: 0.5) }
+            return IconPose(mood: .due, openness: dueBlinkOpenness(at: t), gazeX: step(2.8 * glanceSide(at: t)))
         case .waiting:
             return IconPose(mood: .due)
         case .resting:
@@ -126,12 +127,30 @@ struct IconPose: Hashable, Sendable {
         return ((1 - sin(Double.pi * p / naturalBlinkLength)) * 10).rounded() / 10
     }
 
-    /// One slow blink (0.6 s) every 4 s. Shape change only, never a flash.
-    private static func blinkOpenness(at t: TimeInterval) -> Double {
-        let p = t.truncatingRemainder(dividingBy: 4)
-        guard p < 0.6 else { return 1 }
-        let open = 1 - sin(Double.pi * p / 0.6)
+    /// The due eye's 20 s cycle (SPEC §4): one slow blink, then it glances around twice.
+    private static let dueCycle: TimeInterval = 20
+
+    /// One slow blink (0.75 s) at the start of each cycle. Shape change only, never a flash.
+    private static func dueBlinkOpenness(at t: TimeInterval) -> Double {
+        let p = t.truncatingRemainder(dividingBy: dueCycle)
+        guard p < 0.75 else { return 1 }
+        let open = 1 - sin(Double.pi * p / 0.75)
         return (open * 10).rounded() / 10
+    }
+
+    /// After the blink: left, center, right, center; a pause; then the same again
+    /// (-1 left … 1 right), eased, slow enough to read as looking around for you.
+    private static func glanceSide(at t: TimeInterval) -> Double {
+        let keys: [(at: Double, side: Double)] = [
+            (2, 0), (3, -1), (4.25, -1), (5.25, 0), (6, 0), (7, 1), (8.25, 1), (9.25, 0),
+            (11.75, 0), (12.75, -1), (14, -1), (15, 0), (15.75, 0), (16.75, 1), (18, 1), (19, 0),
+        ]
+        let p = t.truncatingRemainder(dividingBy: dueCycle)
+        for (a, b) in zip(keys, keys.dropFirst()) where p >= a.at && p < b.at {
+            let k = (1 - cos(Double.pi * (p - a.at) / (b.at - a.at))) / 2
+            return a.side + (b.side - a.side) * k
+        }
+        return 0
     }
 
     /// Center → up right → center → up left → center, 1.5 s each, eased: which side
