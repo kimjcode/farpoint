@@ -8,6 +8,12 @@
 Farpoint 用選單列上的一隻小眼睛，幫你養成這個習慣：
 不跳視窗、不出聲、不要任何權限。
 
+<p align="center">
+  <img src="docs/images/flow-lashes.gif" width="340" alt="眼睛計時中，時間到變橘色左右張望，點一下後變藍綠色望向遠方">
+  <img src="docs/images/flow-cat.gif" width="340" alt="同樣的流程，換成貓臉樣式">
+</p>
+<p align="center"><sub>計時 → 時間到，左右張望 → 點一下 → 看遠。共 12 種眼睛可以換，也可以選隨機。</sub></p>
+
 > 在視光學裡，「遠點」（*far point*）是眼睛的調節肌完全放鬆時，能看清楚的最遠距離。
 > 健康的眼睛，遠點幾乎在無限遠：大約 6 公尺以外就算。Farpoint 就是要把你的視線送到那裡。
 

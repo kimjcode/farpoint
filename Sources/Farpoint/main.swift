@@ -25,6 +25,14 @@ if CommandLine.arguments.contains("--export-states") {
     print(IconPreview.exportStates())
     exit(0)
 }
+if CommandLine.arguments.contains("--export-gif") {
+    // Debug only: the README animation of counting, due, a click and looking far.
+    // An icon style's raw value may follow, e.g. --export-gif catFace.
+    let args = CommandLine.arguments
+    let next = args.firstIndex(of: "--export-gif").flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
+    print(IconPreview.exportGIF(style: next.flatMap(IconStyle.init(rawValue:)) ?? .lashes))
+    exit(0)
+}
 if CommandLine.arguments.contains("--export-icons") {
     // Debug only: render every icon style and pose to a PNG contact sheet.
     let path = IconPreview.exportContactSheet()

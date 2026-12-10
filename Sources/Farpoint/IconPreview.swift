@@ -1,5 +1,7 @@
 #if DEBUG
 import AppKit
+import ImageIO
+import UniformTypeIdentifiers
 
 /// Debug only: renders every style × pose on light and dark backgrounds
 /// into one PNG, so icon candidates can be compared side by side.
@@ -92,6 +94,100 @@ enum IconPreview {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("farpoint-states.png")
         try? rep.representation(using: .png, properties: [:])?.write(to: url)
         return url.path
+    }
+
+    /// The README animation: counting (one natural blink) → due (one slow blink, one glance)
+    /// → a click → looking far (one full look around) → counting again. Real speeds, but
+    /// the due and resting parts are cut short. Light menu bar on the left, dark on the right.
+    static func exportGIF(style: IconStyle = .lashes, scale: CGFloat = 5, fps: Double = 12) -> String {
+        enum Part { case counting, due, resting }
+        let parts: [(Part, TimeInterval)] = [(.counting, 3), (.due, 9.75), (.resting, 6), (.counting, 1.5)]
+        let total = parts.reduce(0) { $0 + $1.1 }
+
+        func frame(at t: TimeInterval) -> (pose: IconPose, cursor: CGFloat?) {
+            var start: TimeInterval = 0
+            for (i, (part, length)) in parts.enumerated() {
+                guard t < start + length || i == parts.count - 1 else { start += length; continue }
+                let p = t - start
+                switch part {
+                case .counting:
+                    // One quick natural blink (0.35 s) a second in, only in the first counting part.
+                    let b = p - 1.2
+                    let open = i == 0 && b >= 0 && b < 0.35 ? ((1 - sin(.pi * b / 0.35)) * 10).rounded() / 10 : 1
+                    return (IconPose(mood: .watching, openness: open), nil)
+                case .due:
+                    // The pointer comes in for the last second; pressed for the final 0.25 s.
+                    let cursor: CGFloat? = p < length - 1 ? nil : (p < length - 0.25 ? 1 : 0.85)
+                    return (IconPose.make(for: .blinking, at: p, reduceMotion: false, blinkEvery: nil), cursor)
+                case .resting:
+                    return (IconPose.make(for: .resting, at: p, reduceMotion: false, blinkEvery: nil), nil)
+                }
+            }
+            return (IconPose(mood: .watching), nil)
+        }
+
+        let cell = 18 * scale, margin = 9 * scale
+        let side = cell + 2 * margin
+        let width = Int(side * 2), height = Int(side)
+        let strips: [(NSColor, NSColor)] = [(NSColor(white: 0.93, alpha: 1), .black), (NSColor(white: 0.16, alpha: 1), .white)]
+
+        func render(_ f: (pose: IconPose, cursor: CGFloat?)) -> CGImage {
+            let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
+                                       bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                       colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+            for (i, (bg, ink)) in strips.enumerated() {
+                let x0 = CGFloat(i) * side
+                bg.setFill()
+                NSRect(x: x0, y: 0, width: side, height: side).fill()
+                draw(IconRenderer.render(f.pose, style: style), in: NSRect(x: x0 + margin, y: margin, width: cell, height: cell), ink: ink)
+                if let size = f.cursor { drawPointer(tip: NSPoint(x: x0 + margin + cell * 0.7, y: margin + cell * 0.32), size: size * scale) }
+            }
+            NSGraphicsContext.restoreGraphicsState()
+            return rep.cgImage!
+        }
+
+        // Merge runs of identical frames into one longer frame.
+        var frames: [(image: CGImage, delay: Double)] = []
+        var last: (pose: IconPose, cursor: CGFloat?)?
+        for n in 0..<Int(total * fps) {
+            let f = frame(at: Double(n) / fps)
+            if let last, last.pose == f.pose, last.cursor == f.cursor {
+                frames[frames.count - 1].delay += 1 / fps
+            } else {
+                frames.append((render(f), 1 / fps))
+            }
+            last = f
+        }
+
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("farpoint-flow-\(style.rawValue).gif")
+        let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.gif.identifier as CFString, frames.count, nil)!
+        CGImageDestinationSetProperties(dest, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: 0]] as CFDictionary)
+        for f in frames {
+            let props = [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFDelayTime: f.delay,
+                                                         kCGImagePropertyGIFUnclampedDelayTime: f.delay]]
+            CGImageDestinationAddImage(dest, f.image, props as CFDictionary)
+        }
+        CGImageDestinationFinalize(dest)
+        return url.path
+    }
+
+    /// A plain arrow pointer, black with a white edge, tip at `tip`; `size` points per unit.
+    private static func drawPointer(tip: NSPoint, size: CGFloat) {
+        let points: [(CGFloat, CGFloat)] = [(0, 0), (0, -16), (4, -12.2), (6.8, -18.6), (9.2, -17.6), (6.5, -11.4), (11.5, -11.4)]
+        let path = NSBezierPath()
+        for (i, (x, y)) in points.enumerated() {
+            let p = NSPoint(x: tip.x + x * size / 4, y: tip.y + y * size / 4)
+            i == 0 ? path.move(to: p) : path.line(to: p)
+        }
+        path.close()
+        path.lineJoinStyle = .round
+        path.lineWidth = size / 2.5
+        NSColor.white.setStroke()
+        path.stroke()
+        NSColor.black.setFill()
+        path.fill()
     }
 
     /// Template images take the menu bar's ink color, like macOS does.

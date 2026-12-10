@@ -8,6 +8,12 @@ Every 20 minutes of screen time, look at something 20 feet (6 m) away for 20 sec
 Farpoint keeps that habit for you with one small eye in your menu bar:
 no pop-ups, no sounds, no permissions.
 
+<p align="center">
+  <img src="docs/images/flow-lashes.gif" width="340" alt="The eye counting, turning orange and glancing around when time is up, clicked, then teal and looking into the distance">
+  <img src="docs/images/flow-cat.gif" width="340" alt="The same flow with the cat face style">
+</p>
+<p align="center"><sub>Counting → time's up, glancing around → click → looking far. Pick from 12 eyes, or Random.</sub></p>
+
 > In optometry, the *far point* is the farthest distance the eye can focus on
 > while its focusing muscle is fully relaxed. For a healthy eye it is effectively
 > infinity: anything beyond about 6 m. That is where Farpoint sends your eyes.
