@@ -57,7 +57,7 @@ Farpoint 剛好相反。
 - 可以設定登入時自動啟動。
 - 支援英文與繁體中文，跟隨系統語言。
 
-> 狀態：v0.1 已通過最後驗收，正在準備第一次發行。
+> 狀態：v0.1.0 已發行，請到 [Releases](https://github.com/kimjcode/farpoint/releases/latest) 下載（見[安裝](#安裝)）。
 > 完整規格見 [docs/SPEC.md](docs/SPEC.md)。
 
 ## 安裝

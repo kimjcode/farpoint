@@ -65,7 +65,7 @@ Everything happens in one small eye icon in your menu bar.
 - Optionally opens at login.
 - In English and Traditional Chinese, following your system language.
 
-> Status: v0.1 has passed final testing; the first release is being prepared.
+> Status: v0.1.0 is out. Download it from [Releases](https://github.com/kimjcode/farpoint/releases/latest) (see [Install](#install)).
 > See [docs/SPEC.md](docs/SPEC.md) for the full specification (in Traditional Chinese).
 
 ## Install
