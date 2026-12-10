@@ -1,0 +1,86 @@
+name: Release
+
+# Pushing a version tag (v0.1.0, or v0.1.0-test.1 for a pre-release) builds the
+# app here in the open, packs it, checksums it, attests where it was built, and
+# publishes a GitHub Release. Nothing is signed with a developer account (SPEC, T11).
+on:
+  push:
+    tags: ["v*"]
+
+# No permissions by default; the job asks only for what it needs.
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write      # create the GitHub Release
+      id-token: write      # sign the build provenance
+      attestations: write  # store the build provenance
+    steps:
+      # Actions are pinned to a full commit SHA, not a movable tag.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the tag matches the app version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Support/Info.plist)
+          base="${TAG#v}"
+          base="${base%%-*}"
+          if [[ "$base" != "$version" ]]; then
+            echo "::error::Tag $TAG does not match the app version $version in Support/Info.plist"
+            exit 1
+          fi
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Unit tests
+        run: swift test
+
+      - name: Build, sign and verify the app
+        run: scripts/build-app.sh
+
+      - name: Package and checksum
+        run: |
+          mkdir dist
+          ditto -c -k --keepParent build/Farpoint.app "dist/Farpoint-${VERSION}.zip"
+          cd dist
+          shasum -a 256 "Farpoint-${VERSION}.zip" > "Farpoint-${VERSION}.zip.sha256"
+          cat "Farpoint-${VERSION}.zip.sha256"
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/Farpoint-*.zip
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          zip="Farpoint-${VERSION}.zip"
+          cat > notes.md <<EOF
+          Farpoint ${VERSION}: the 20-20-20 reminder that never interrupts you.
+          macOS 14 or later, Apple silicon or Intel.
+
+          **Check the download** (in the folder where you saved it):
+
+          \`\`\`bash
+          shasum -a 256 -c ${zip}.sha256
+          gh attestation verify ${zip} --repo ${GITHUB_REPOSITORY}
+          \`\`\`
+
+          The app is not notarized by Apple, so macOS asks once before opening it.
+          See [Install](https://github.com/${GITHUB_REPOSITORY}#install) for the safe way to open it.
+          EOF
+          flags=()
+          if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Farpoint ${VERSION}" --notes-file notes.md ${flags[@]+"${flags[@]}"}

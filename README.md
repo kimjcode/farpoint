@@ -68,6 +68,35 @@ Everything happens in one small eye icon in your menu bar.
 > Status: v0.1 has passed final testing; the first release is being prepared.
 > See [docs/SPEC.md](docs/SPEC.md) for the full specification (in Traditional Chinese).
 
+## Install
+
+Requires macOS 14 or later, on Apple silicon or Intel.
+
+1. Download `Farpoint-x.y.z.zip` and `Farpoint-x.y.z.zip.sha256` from the
+   [latest release](https://github.com/kimjcode/farpoint/releases/latest).
+2. Check the download. In Terminal, in the folder where you saved both files
+   (use the version you downloaded):
+
+   ```bash
+   shasum -a 256 -c Farpoint-0.1.0.zip.sha256
+   gh attestation verify Farpoint-0.1.0.zip --repo kimjcode/farpoint
+   ```
+
+   The first line should print `OK`: the file arrived intact. The second needs the
+   [GitHub CLI](https://cli.github.com). It proves the zip was built by this
+   repository's GitHub Actions from its public source, not uploaded by hand.
+   This is the stronger check.
+3. Unzip it and drag `Farpoint.app` into the Applications folder.
+4. Open Farpoint. The first time, macOS says it can't verify the app, because
+   Farpoint isn't notarized by Apple. Close that message, open
+   **System Settings → Privacy & Security**, scroll down to the message about
+   Farpoint, click **Open Anyway** and confirm. You only need to do this once.
+
+Why isn't it notarized? Notarization needs a paid Apple Developer membership.
+Farpoint is a free side project, so instead every release is built in the open
+by GitHub Actions, with a checksum and build provenance you can check yourself
+(step 2). Please don't turn off Gatekeeper to open it.
+
 ## Privacy and security
 
 - **Zero permissions.** No notifications, camera, microphone, accessibility or input monitoring.
@@ -75,7 +104,7 @@ Everything happens in one small eye icon in your menu bar.
 - Sandboxed, with the Hardened Runtime.
 - No third-party dependencies.
 
-Check it yourself. After building, run:
+Check it yourself (for a downloaded copy, use `/Applications/Farpoint.app`):
 
 ```bash
 codesign -d --entitlements - build/Farpoint.app

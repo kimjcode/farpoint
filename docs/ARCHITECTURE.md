@@ -122,7 +122,8 @@ enum ReminderEvent {
 | 層級 | 內容 | 執行 |
 |---|---|---|
 | 單元測試 | `FarpointCore` 狀態機、設定範圍；用假時鐘模擬 20 分鐘、閒置、睡眠 | `swift test`，CI 每次執行 |
-| 建置驗證 | 權限白名單、簽章、Hardened Runtime | `scripts/build-app.sh`，CI 每次執行 |
+| 建置驗證 | 權限白名單、簽章、Hardened Runtime；正式版須為通用二進位檔（Apple 晶片＋Intel） | `scripts/build-app.sh`，CI 每次執行 |
+| 發行 | 推送版本 tag：測試 → 建置 → zip → SHA-256 → 建置來源證明 → GitHub Release | `.github/workflows/release.yml` |
 | 手動驗收 | 圖示觀感、動畫、左右鍵、鎖定／睡眠、減少動態效果、深淺色、VoiceOver | 發版前依 [TASKS.md](TASKS.md) T10 清單 |
 
 ### Debug mode

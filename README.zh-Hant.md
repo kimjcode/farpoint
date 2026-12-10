@@ -60,6 +60,31 @@ Farpoint 剛好相反。
 > 狀態：v0.1 已通過最後驗收，正在準備第一次發行。
 > 完整規格見 [docs/SPEC.md](docs/SPEC.md)。
 
+## 安裝
+
+需要 macOS 14 以上，Apple 晶片或 Intel 都可以。
+
+1. 從[最新版本](https://github.com/kimjcode/farpoint/releases/latest)下載
+   `Farpoint-x.y.z.zip` 和 `Farpoint-x.y.z.zip.sha256`。
+2. 檢查下載檔。打開「終端機」，切到存放這兩個檔案的資料夾，執行（版本號換成你下載的）：
+
+   ```bash
+   shasum -a 256 -c Farpoint-0.1.0.zip.sha256
+   gh attestation verify Farpoint-0.1.0.zip --repo kimjcode/farpoint
+   ```
+
+   第一行應該顯示 `OK`，代表檔案完整、沒有損壞。第二行需要先安裝
+   [GitHub CLI](https://cli.github.com)，它會證明這個 zip 是由本 repo 的 GitHub Actions
+   從公開原始碼建出來的，不是有人手動上傳的，這是比較可靠的檢查。
+3. 解壓縮，把 `Farpoint.app` 拖到「應用程式」資料夾。
+4. 打開 Farpoint。第一次開啟時，macOS 會說無法驗證這個 App，因為 Farpoint 沒有經過 Apple 公證。
+   先關掉這個訊息，打開「系統設定 → 隱私權與安全性」，往下捲到關於 Farpoint 的訊息，
+   按「強制打開」並確認。只需要做這一次。
+
+為什麼沒有公證？公證需要付費的 Apple Developer 會員。Farpoint 是免費的個人專案，
+所以改用另一種方式讓你放心：每個版本都由 GitHub Actions 公開建置，
+附上你可以自己檢查的校驗碼與建置來源證明（第 2 步）。請不要為了打開它而關閉 Gatekeeper。
+
 ## 隱私與安全
 
 - **零權限**：不需要通知、相機、麥克風、輔助使用或輸入監控權限。
@@ -67,7 +92,7 @@ Farpoint 剛好相反。
 - 在沙盒中執行，並啟用 Hardened Runtime。
 - 沒有第三方依賴。
 
-你可以自己檢查。建置完成後執行：
+你可以自己檢查（下載的版本請改用 `/Applications/Farpoint.app`）：
 
 ```bash
 codesign -d --entitlements - build/Farpoint.app

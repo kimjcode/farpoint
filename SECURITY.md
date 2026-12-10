@@ -33,6 +33,22 @@ and verifies the signature, the hardened runtime and the signed entitlements
 on every build, locally and in CI. Any change that adds an entitlement must
 update that allowlist and this document in the same pull request.
 
+## Verifying a download
+
+Releases are built only by the [Release workflow](.github/workflows/release.yml)
+when a version tag is pushed: tests, the build script above, a zip, its SHA-256
+checksum and a build provenance attestation signed through GitHub. Actions are
+pinned to full commit SHAs. The app is ad-hoc signed and not notarized (see the
+README's Install section).
+
+```bash
+shasum -a 256 -c Farpoint-0.1.0.zip.sha256
+gh attestation verify Farpoint-0.1.0.zip --repo kimjcode/farpoint
+```
+
+The attestation shows the zip was built by this repository's workflow from a
+specific commit, not uploaded by hand.
+
 ## Verifying a build
 
 ```bash

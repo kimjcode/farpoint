@@ -222,6 +222,8 @@ T4 圖示原型（可與 T1–T3 並行）──┘         ▲
 - GitHub Actions 在推送版本 tag（`v*`）時：建置 → 打包 zip → 產生 SHA-256 校驗碼 → 產生建置來源證明（`actions/attest-build-provenance`，GitHub 官方 action，固定 SHA）→ 建立 GitHub Release。
 - Release workflow 只給必要權限（`contents: write`、`id-token: write`、`attestations: write`）。
 - README 加入「如何驗證下載檔」（`shasum -a 256`、`gh attestation verify`）。
+- 正式版建置為通用二進位檔（Apple 晶片＋Intel，2026-12-10），Debug 版只建本機架構。
+- 實作：[.github/workflows/release.yml](../.github/workflows/release.yml)。tag 版本須與 `Info.plist` 的版本一致；含 `-` 的 tag（如 `v0.1.0-test.1`）發成 pre-release。
 
 **決定（2026-12-04）：不加入 Apple Developer Program**
 - 發行檔維持 ad-hoc 簽章，不做 Developer ID 簽章與 Apple 公證。

@@ -3,7 +3,8 @@
 # sandbox entitlements and the hardened runtime, then verifies both.
 #
 # Usage: scripts/build-app.sh [--debug]
-#   --debug            debug build with the Debug menu (build/debug/Farpoint.app)
+#   (no option)        release build, universal (Apple silicon and Intel): build/Farpoint.app
+#   --debug            debug build with the Debug menu, this Mac only (build/debug/Farpoint.app)
 #   CODESIGN_IDENTITY  signing identity (default "-" = ad-hoc, local use only)
 set -euo pipefail
 
@@ -13,9 +14,10 @@ APP_NAME="Farpoint"
 ENTITLEMENTS="Support/${APP_NAME}.entitlements"
 CONFIG="release"
 OUT_DIR="build"
+ARCHS=(--arch arm64 --arch x86_64)
 case "${1:-}" in
     "") ;;
-    --debug) CONFIG="debug"; OUT_DIR="build/debug" ;;
+    --debug) CONFIG="debug"; OUT_DIR="build/debug"; ARCHS=() ;;
     *) echo "usage: $0 [--debug]" >&2; exit 2 ;;
 esac
 APP="${OUT_DIR}/${APP_NAME}.app"
@@ -66,8 +68,8 @@ print(f"    {len(used)} keys, languages: {', '.join(sorted(langs))}")
 PY
 
 echo "==> Building ${CONFIG} binary"
-swift build -c "$CONFIG"
-BIN_DIR=$(swift build -c "$CONFIG" --show-bin-path)
+swift build -c "$CONFIG" ${ARCHS[@]+"${ARCHS[@]}"}
+BIN_DIR=$(swift build -c "$CONFIG" ${ARCHS[@]+"${ARCHS[@]}"} --show-bin-path)
 
 echo "==> Assembling ${APP}"
 rm -rf "$APP"
@@ -95,6 +97,15 @@ expected=$(plutil -convert json -o - "$ENTITLEMENTS")
 if [[ "$signed" != "$expected" ]]; then
     echo "error: signed entitlements differ from ${ENTITLEMENTS}" >&2
     exit 1
+fi
+
+if [[ "$CONFIG" == "release" ]]; then
+    archs=$(lipo -archs "${APP}/Contents/MacOS/${APP_NAME}")
+    if [[ "$archs" != *arm64* || "$archs" != *x86_64* ]]; then
+        echo "error: release binary must be universal, got: ${archs}" >&2
+        exit 1
+    fi
+    echo "    universal binary: ${archs}"
 fi
 
 echo "==> Done: ${APP}"
