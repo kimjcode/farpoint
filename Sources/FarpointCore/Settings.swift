@@ -38,17 +38,21 @@ public struct Settings: Equatable, Sendable {
     public var idleThreshold: TimeInterval
     /// The eye's own blinking while counting. Drawing only; the engine ignores it.
     public var naturalBlink: NaturalBlink
+    /// Experimental: an amber flash the moment a break turns due. Drawing only; the engine ignores it.
+    public var flashWhenDue: Bool
 
     public init(
         workInterval: TimeInterval = 20 * 60,
         dueReminder: DueReminder = .continuous,
         idleThreshold: TimeInterval = 5 * 60,
-        naturalBlink: NaturalBlink = .often
+        naturalBlink: NaturalBlink = .often,
+        flashWhenDue: Bool = false
     ) {
         self.workInterval = workInterval
         self.dueReminder = dueReminder
         self.idleThreshold = idleThreshold
         self.naturalBlink = naturalBlink
+        self.flashWhenDue = flashWhenDue
     }
 
     public static let `default` = Settings()
@@ -64,7 +68,8 @@ public struct Settings: Equatable, Sendable {
             workInterval: Self.nearest(workInterval, in: Self.workIntervalOptions),
             dueReminder: dueReminder.normalized(),
             idleThreshold: Self.nearest(idleThreshold, in: Self.idleThresholdOptions),
-            naturalBlink: naturalBlink
+            naturalBlink: naturalBlink,
+            flashWhenDue: flashWhenDue
         )
     }
 

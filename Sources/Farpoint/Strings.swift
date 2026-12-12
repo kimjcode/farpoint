@@ -38,6 +38,8 @@ enum Strings {
     static var settingsTitle: String { L("settings.title") }
     static var sectionReminders: String { L("settings.section.reminders") }
     static var sectionGeneral: String { L("settings.section.general") }
+    static var sectionExperimental: String { L("settings.section.experimental") }
+    static var flashWhenDue: String { L("settings.flashWhenDue") }
     static var workInterval: String { L("settings.workInterval") }
     static var dueReminder: String { L("settings.dueReminder") }
     static func dueReminder(_ option: DueReminder) -> String {

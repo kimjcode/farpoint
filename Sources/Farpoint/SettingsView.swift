@@ -74,6 +74,9 @@ struct SettingsView: View {
                     Button(Strings.openLoginItems) { LoginItem.openSystemSettings() }
                 }
             }
+            Section(Strings.sectionExperimental) {
+                Toggle(Strings.flashWhenDue, isOn: binding(\.flashWhenDue))
+            }
         }
         .formStyle(.grouped)
         .frame(width: 440)

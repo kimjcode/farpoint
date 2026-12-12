@@ -50,6 +50,8 @@
 "settings.naturalBlink" = "Blink while counting";
 "settings.naturalBlink.occasional" = "Now and then (about 45 s)";
 "settings.naturalBlink.often" = "Often (about 15 s)";
+"settings.section.experimental" = "Experimental";
+"settings.flashWhenDue" = "Flash when a break is due";
 "settings.launchAtLogin" = "Open at login";
 "settings.login.needsApproval" = "Allow Farpoint in System Settings → General → Login Items.";
 "settings.login.failed" = "Couldn't change the login item. Move Farpoint to the Applications folder and try again, or add it in System Settings → General → Login Items.";

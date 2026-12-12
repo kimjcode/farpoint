@@ -57,6 +57,7 @@ Everything happens in one small eye icon in your menu bar.
   let the Mac sleep, and the timer starts over.
 - Work interval, how a due break reminds you (keep glancing, or only every so
   often), idle threshold and how often the eye blinks while counting are all configurable.
+  An experimental option, off by default, flashes the icon briefly the moment a break is due.
 - Pick the eye you like from the menu: every style is shown with a preview.
   Or choose Random, and the eye changes to another style after every break.
   Random also hides a couple of eyes you won't find in the menu.

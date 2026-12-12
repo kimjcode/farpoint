@@ -22,7 +22,8 @@ final class SettingsStoreTests: XCTestCase {
 
     func testRoundTrip() {
         let store = SettingsStore(defaults: defaults)
-        let custom = Settings(workInterval: 30 * 60, dueReminder: .every(5 * 60), idleThreshold: 10 * 60, naturalBlink: .off)
+        let custom = Settings(workInterval: 30 * 60, dueReminder: .every(5 * 60), idleThreshold: 10 * 60, naturalBlink: .off,
+                              flashWhenDue: true)
         store.save(custom)
         XCTAssertEqual(store.load(), custom)
     }
@@ -45,11 +46,13 @@ final class SettingsStoreTests: XCTestCase {
         defaults.set(-3, forKey: SettingsStore.Key.idleMinutes)
         defaults.set("garbage", forKey: SettingsStore.Key.dueReminderMinutes)
         defaults.set("sometimes", forKey: SettingsStore.Key.naturalBlink)
+        defaults.set("yes", forKey: SettingsStore.Key.flashWhenDue)
         let s = SettingsStore(defaults: defaults).load()
         XCTAssertEqual(s.workInterval, 60 * 60)
         XCTAssertEqual(s.idleThreshold, 2 * 60)
         XCTAssertEqual(s.dueReminder, Settings.default.dueReminder)
         XCTAssertEqual(s.naturalBlink, Settings.default.naturalBlink)
+        XCTAssertEqual(s.flashWhenDue, Settings.default.flashWhenDue)
     }
 
     func testIconStyle() {

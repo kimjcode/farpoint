@@ -50,6 +50,8 @@
 "settings.naturalBlink" = "計時中眨眼";
 "settings.naturalBlink.occasional" = "偶爾（約 45 秒）";
 "settings.naturalBlink.often" = "經常（約 15 秒）";
+"settings.section.experimental" = "實驗功能";
+"settings.flashWhenDue" = "時間到時先閃一下";
 "settings.launchAtLogin" = "登入時自動啟動";
 "settings.login.needsApproval" = "請到「系統設定 → 一般 → 登入項目」允許 Farpoint。";
 "settings.login.failed" = "無法變更登入項目。請先把 Farpoint 移到「應用程式」資料夾再試一次，或到「系統設定 → 一般 → 登入項目」手動加入。";

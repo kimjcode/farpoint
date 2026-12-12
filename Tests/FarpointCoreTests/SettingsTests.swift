@@ -8,6 +8,7 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(s.dueReminder, .continuous)
         XCTAssertEqual(s.idleThreshold, 5 * 60)
         XCTAssertEqual(s.naturalBlink, .often)
+        XCTAssertFalse(s.flashWhenDue)
         XCTAssertEqual(s.normalized(), s)
     }
 

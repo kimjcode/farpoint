@@ -22,6 +22,7 @@ enum DebugTools {
             Strings.dueReminder, Strings.dueReminder(.continuous), Strings.dueReminder(.every(5 * 60)),
             Strings.dueReminder(.once), Strings.idleThreshold, Strings.naturalBlink,
             Strings.naturalBlink(.often), Strings.naturalBlink(.occasional), Strings.off, Strings.launchAtLogin,
+            Strings.sectionExperimental, Strings.flashWhenDue,
             Strings.loginNeedsApproval, Strings.loginFailed, Strings.openLoginItems, Strings.minutes(20),
             Strings.knowledgeTitle, Strings.knowledgeRule, Strings.knowledgeWhyTitle, Strings.knowledgeWhy,
             Strings.knowledgeHowTitle, Strings.knowledgeHow, Strings.knowledgeOfficeTitle,

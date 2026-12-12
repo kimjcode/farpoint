@@ -59,14 +59,17 @@ struct IconPose: Hashable, Sendable {
     /// The far-off star the resting eye looks at: its side (1 right, -1 left) and size (0 hides it).
     var starSide: Double = 1
     var starSize: Double = 0
+    /// The experimental due flash: drawn white on an amber tile.
+    var flash = false
 
     /// Resting, held still: looking up to the right at the star.
     static let restingStill = IconPose(mood: .resting, gazeX: 2.8, gazeY: 1.9, starSize: 1)
 
     /// Maps the engine's icon to a pose at time `t` (seconds, any epoch).
     /// `blinkEvery`: average seconds between natural blinks while counting; nil for none.
+    /// `sinceDue`: seconds since the break turned due, when the experimental flash is on.
     static func make(for icon: Presentation.Icon, at t: TimeInterval, reduceMotion: Bool,
-                     blinkEvery: TimeInterval?) -> IconPose {
+                     blinkEvery: TimeInterval?, sinceDue: TimeInterval? = nil) -> IconPose {
         switch icon {
         case .watching:
             guard !reduceMotion, let blinkEvery else { return IconPose(mood: .watching) }
@@ -74,6 +77,11 @@ struct IconPose: Hashable, Sendable {
         case .blinking:
             // Reduce Motion: a still, half-closed eye instead of moving.
             if reduceMotion { return IconPose(mood: .due, openness: 0.5) }
+            var t = t
+            if let sinceDue {
+                if sinceDue < dueFlashLength { return IconPose(mood: .due, flash: dueFlashOn(at: sinceDue)) }
+                t = sinceDue - dueFlashLength  // the cycle starts with its blink right after the flash
+            }
             return IconPose(mood: .due, openness: dueBlinkOpenness(at: t), gazeX: step(2.8 * glanceSide(at: t)))
         case .waiting:
             return IconPose(mood: .due)
@@ -125,6 +133,14 @@ struct IconPose: Hashable, Sendable {
         let p = t - naturalBlinkStart(at: t, every: every)
         guard p >= 0, p < naturalBlinkLength else { return 1 }
         return ((1 - sin(Double.pi * p / naturalBlinkLength)) * 10).rounded() / 10
+    }
+
+    /// Experimental (SPEC §6): the moment a break turns due, an amber tile flashes
+    /// twice behind the eye (0.3 s on, 0.25 s off, 0.3 s on), then the cycle begins.
+    private static let dueFlashLength: TimeInterval = 1
+
+    private static func dueFlashOn(at s: TimeInterval) -> Bool {
+        s < 0.3 || (s >= 0.55 && s < 0.85)
     }
 
     /// The due eye's 20 s cycle (SPEC §4): one slow blink, then it glances around twice.
@@ -194,6 +210,7 @@ final class IconRenderer {
     nonisolated static let restColor = NSColor(srgbRed: 0.16, green: 0.70, blue: 0.66, alpha: 1)
 
     nonisolated static func render(_ pose: IconPose, style: IconStyle) -> NSImage {
+        if pose.flash { return renderFlash(pose, style: style) }
         let color: NSColor? = switch pose.mood {
         case .due: dueColor
         case .resting: restColor
@@ -210,6 +227,25 @@ final class IconRenderer {
         // Template images follow the menu bar's light/dark appearance.
         image.isTemplate = !colored
         return image
+    }
+
+    /// A white eye on an amber tile; the eye's see-through parts let the amber show.
+    nonisolated private static func renderFlash(_ pose: IconPose, style: IconStyle) -> NSImage {
+        var plain = pose
+        plain.flash = false
+        let size = NSSize(width: 18, height: 18)
+        let eye = NSImage(size: size, flipped: false) { _ in
+            NSColor.white.setStroke()
+            NSColor.white.setFill()
+            draw(style, Pose(plain))
+            return true
+        }
+        return NSImage(size: size, flipped: false) { rect in
+            dueColor.setFill()
+            NSBezierPath(roundedRect: rect, xRadius: 4, yRadius: 4).fill()
+            eye.draw(in: rect)
+            return true
+        }
     }
 }
 

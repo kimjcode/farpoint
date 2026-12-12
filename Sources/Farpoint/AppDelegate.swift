@@ -81,6 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func applySettings(_ settings: Settings) {
         store.save(settings)
         engine.settings.naturalBlink = settings.naturalBlink  // drawing only: applies even in fast time
+        engine.settings.flashWhenDue = settings.flashWhenDue
         #if DEBUG
         if fastTime {  // fast time keeps its own intervals until turned off
             engine.settings.dueReminder = Self.fast(settings.dueReminder)
@@ -125,7 +126,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if fastBlink { blinkEvery = 3 }
         #endif
         let t = now.timeIntervalSinceReferenceDate
-        let pose = IconPose.make(for: icon, at: t, reduceMotion: reduceMotion, blinkEvery: blinkEvery)
+        var sinceDue: TimeInterval?
+        if engine.settings.flashWhenDue, case let .due(since, _) = engine.phase {
+            sinceDue = max(0, now.timeIntervalSince(since))
+        }
+        let pose = IconPose.make(for: icon, at: t, reduceMotion: reduceMotion, blinkEvery: blinkEvery,
+                                 sinceDue: sinceDue)
         statusItem.update(image: renderer.image(for: pose), label: Strings.status(presentation.status))
         statusItem.clickStartsRest = presentation.clickStartsRest
         setAnimating(IconPose.isAnimated(icon, at: t, reduceMotion: reduceMotion, blinkEvery: blinkEvery))
